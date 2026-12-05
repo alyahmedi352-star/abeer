@@ -2824,7 +2824,8 @@ body.sec-ws #view .card .links a{display:inline-block!important;width:auto!impor
       try{ res=_r.apply(this,arguments) }
       finally{ if(SECTIONS.length!==sec.length){ SECTIONS.length=0; sec.forEach(x=>SECTIONS.push(x)) } if(S.items===mine) S.items=all; }
     }
-    try{ ticker(en) }catch(e){ console.warn(e) }
+    /* شريط «بصمات مبدعة» أُوقف بطلب المعلمة (ديسمبر 2026)؛ لإعادته: try{ ticker(en) }catch(e){} */
+    { const tkEl=document.getElementById('bmTk'); if(tkEl) tkEl.remove(); }
     if(en&&h===CR){ try{ view() }catch(e){ console.warn(e) } }
     return res;
   };
@@ -3175,6 +3176,96 @@ body.sec-ws #view .card .links a{display:inline-block!important;width:auto!impor
     }catch(e){ err.textContent=e&&e.code==='permission-denied'?'تعذّر الحفظ: قواعد الحماية لا تسمح بالكتابة. راجعي القواعد.':'تعذّر الحفظ. أعيدي المحاولة.'; b.disabled=false; b.textContent=id?'حفظ التعديلات':'حفظ الإجابة'; }
   };
   window.ansDel=async function(id){ if(!isOwner()) return; if(!confirm('حذف هذه الإجابة النموذجية؟')) return; try{ await FDB.doc('answers/'+id).delete(); toast('حُذفت') }catch(e){ toast('تعذّر الحذف') } };
+})();
+</script>
+<style>
+/* ===== شريط تشجيع الواجبات والحصاد + نافذة الجوائز ===== */
+#hwTk{display:flex;align-items:center;max-width:1180px;margin:10px auto 0;width:calc(100% - 32px);background:linear-gradient(90deg,var(--brand-3,#173F55),var(--brand-2,#225C78));color:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.18);font-family:inherit}
+#hwTk .l{flex:none;background:linear-gradient(180deg,#F2CF8A,#D9A64E);color:#3A2A0C;font-weight:900;padding:9px 14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+#hwTk .l i{font-style:normal;display:inline-block;animation:hwRing 1.6s ease-in-out infinite}
+#hwTk .m{flex:1;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#hwTk .m span{display:inline-block;padding-inline-start:100%;animation:hwMq 38s linear infinite;font-weight:700}
+#hwTk:hover .m span{animation-play-state:paused}
+#hwTk .m b{color:#F2CF8A}
+#hwTk .go{flex:none;margin:0 8px;font:inherit;font-weight:900;font-size:13.5px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:var(--brand,#173F55);cursor:pointer;animation:hwPulse 2s ease-in-out infinite;white-space:nowrap}
+@keyframes hwMq{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes hwRing{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-6deg)}}
+@keyframes hwPulse{50%{transform:scale(1.06)}}
+body.gated #hwTk{display:none}
+@media (max-width:600px){#hwTk .l{padding:8px 10px;font-size:.9rem}#hwTk .go{padding:5px 10px;font-size:12.5px}}
+@media print{#hwTk{display:none}}
+
+#pz-sh{position:fixed;inset:0;z-index:2147482000;background:rgba(10,30,42,.62);display:flex;align-items:center;justify-content:center;padding:16px;animation:pzF .35s ease both}
+#pz-bx{position:relative;max-width:460px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border-radius:28px;background:linear-gradient(160deg,var(--brand-2,#225C78),var(--brand,#173F55));color:#fff;text-align:center;padding:26px 22px 22px;box-shadow:0 22px 60px rgba(0,0,0,.45),inset 0 0 0 2px var(--gold,#D9A64E);animation:pzP .5s cubic-bezier(.2,1.3,.4,1) both;font-family:inherit}
+#pz-bx:before{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent,rgba(242,207,138,.28),transparent 28%);animation:pzR 6s linear infinite;pointer-events:none}
+#pz-bx>*{position:relative}
+#pz-bx .nw{display:inline-block;position:relative;overflow:hidden;font-weight:900;font-size:1.15rem;color:#3a2600;border-radius:99px;padding:7px 22px;background:linear-gradient(90deg,#D9A64E,#FFF3C9,#F2CF8A,#FFFDF2,#D9A64E);background-size:300% 100%;animation:pzG 2.2s linear infinite,pzPu 1.6s ease-in-out infinite}
+#pz-bx .tr{font-size:4.2rem;line-height:1;margin:14px 0 0;display:flex;justify-content:center;gap:10px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+#pz-bx .tr span{display:inline-block;animation:pzB 2.6s ease-in-out infinite}#pz-bx .tr span:nth-child(2){animation-delay:.4s;font-size:1.2em}#pz-bx .tr span:nth-child(3){animation-delay:.8s}
+#pz-bx h2{margin:12px 0 6px;font-size:1.7rem;font-weight:900;color:#F2CF8A;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#pz-bx p{margin:0 0 10px;line-height:1.8;font-size:1.05rem}
+#pz-bx ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;text-align:right}
+#pz-bx li{background:rgba(255,255,255,.1);border:1px solid rgba(242,207,138,.35);border-radius:14px;padding:9px 12px;font-weight:800;line-height:1.6;display:flex;gap:10px;align-items:center}
+#pz-bx li em{font-style:normal;font-size:1.5rem;flex:none}
+#pz-bx .hu{display:block;font-weight:900;color:#FFE9A8;margin:0 0 14px}
+#pz-bx .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pz-bx .go{border:0;border-radius:16px;padding:12px 8px;font:900 1.05rem Tajawal,Cairo,sans-serif;background:#F2CF8A;color:var(--brand,#173F55);cursor:pointer;box-shadow:0 6px 0 var(--gold,#D9A64E);animation:pzPu 2s ease-in-out infinite}
+#pz-bx .go.b2{background:#fff;box-shadow:0 6px 0 #c9d6dc;animation-delay:1s}
+#pz-bx .x{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.16);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}
+#pz-bx i.s{position:absolute;color:#FFE9A8;font-style:normal;text-shadow:0 0 8px #F2CF8A;animation:pzT 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes pzF{from{opacity:0}}@keyframes pzP{from{opacity:0;transform:scale(.7) translateY(30px)}}@keyframes pzR{to{transform:rotate(360deg)}}
+@keyframes pzB{50%{transform:translateY(-8px) rotate(-4deg)}}@keyframes pzT{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}}
+@keyframes pzG{to{background-position:300% 0}}@keyframes pzPu{50%{transform:scale(1.04)}}
+@media (max-width:400px){#pz-bx h2{font-size:1.45rem}#pz-bx .tr{font-size:3.4rem}#pz-bx .bt{grid-template-columns:1fr}}
+</style>
+<script>
+/* ===== شريط تشجيع الواجبات والحصاد + نافذة الجوائز (دون أسماء) ===== */
+(function(){
+  const TXT='⏳ لا تؤجّل! حلّ <b>واجب اليوم</b> الآن واحصل فورًا على <b>شهادة تقدير باسمك</b> 📜 ✦ أنهِ <b>حصاد الوحدة</b> قبل الجميع واجمع النجوم والشارات ⭐🏅 ✦ <b>جوائز وشهادات</b> بانتظار المواظبين على حل الواجبات والحصاد 🎁 ✦ كل واجب تحلّه يقرّبك من الجائزة… أسرع! 🚀 ✦ افتح «حقيبة إنجازاتي» وشاهد إنجازاتك تكبر 🎒';
+  function tk(){
+    let el=document.getElementById('hwTk');
+    if(document.body.classList.contains('gated')){ if(el) el.remove(); return; }
+    const m=document.querySelector('main'); if(!m) return;
+    if(!el){ el=document.createElement('div'); el.id='hwTk'; el.setAttribute('role','status');
+      el.innerHTML=`<div class="l"><i>✏️</i> واجباتي</div><div class="m"><span>${TXT}</span></div><button class="go" type="button">حلّ الآن</button>`;
+      el.querySelector('.go').onclick=()=>{ location.hash='homework' }; }
+    const bm=document.getElementById('bmTk'); const after=bm&&bm.parentNode===m.parentNode?bm:null;
+    if(after){ if(after.nextSibling!==el) after.parentNode.insertBefore(el,after.nextSibling); }
+    else if(el.nextSibling!==m||el.parentNode!==m.parentNode) m.parentNode.insertBefore(el,m);
+  }
+  const _r=window.render; window.render=function(){ const r=_r.apply(this,arguments); try{tk()}catch(e){} return r; };
+  try{tk()}catch(e){}
+
+  /* نافذة الجوائز: مرة واحدة في اليوم، بعد دخول المنصة، ولا تظهر فوق نافذة أخرى */
+  const KEY='abeer.prize.day', today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+  function seen(){ try{ return localStorage.getItem(KEY)===today() }catch(e){ return true } }
+  function close(go){ try{localStorage.setItem(KEY,today())}catch(e){} const n=document.getElementById('pz-sh'); if(n) n.remove(); if(go) location.hash=go; }
+  function show(){
+    if(document.getElementById('pz-sh')||seen()) return;
+    const d=document.createElement('div'); d.id='pz-sh'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','جوائز وشهادات لمن يحل الواجبات والحصاد');
+    d.innerHTML=`<div id="pz-bx"><button class="x" aria-label="إغلاق">✕</button>
+      <i class="s" style="top:16px;right:22px">✦</i><i class="s" style="top:70px;left:40px;animation-delay:.5s">✦</i><i class="s" style="top:34px;right:36%;animation-delay:1s;font-size:12px">✦</i><i class="s" style="bottom:110px;right:14px;animation-delay:1.4s">✦</i>
+      <span class="nw">🎁 جوائز وشهادات بانتظارك 🎁</span>
+      <div class="tr" aria-hidden="true"><span>📜</span><span>🏆</span><span>⭐</span></div>
+      <h2>حلّ واجباتك… واربح!</h2>
+      <p>كل من يحل <b>الواجبات</b> و<b>حصاد الوحدات</b> أولًا بأول يحصل على:</p>
+      <ul><li><em>📜</em>شهادة تقدير باسمك تظهر فور إرسال الواجب</li><li><em>⭐</em>نجوم وشارات تُضاف إلى «حقيبة إنجازاتي»</li><li><em>🎁</em>جوائز وشهادات للمتميزين المواظبين على الحل</li></ul>
+      <span class="hu">⏳ أسرع… لا تؤجّل واجب اليوم إلى الغد!</span>
+      <div class="bt"><button class="go" data-go="homework">✏️ حلّ واجبك الآن</button><button class="go b2" data-go="harvest">🌾 حصاد الوحدة</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelectorAll('.go').forEach(b=>b.onclick=()=>close(b.dataset.go));
+    d.querySelector('.x').onclick=()=>close('');
+    d.addEventListener('click',ev=>{ if(ev.target===d) close('') });
+    document.addEventListener('keydown',function k(ev){ if(ev.key==='Escape'){ close(''); document.removeEventListener('keydown',k) } });
+    d.querySelector('.go').focus();
+  }
+  let tries=0, ready=0;
+  const t=setInterval(()=>{ tries++;
+    if(seen()||document.getElementById('pz-sh')||tries>1200){ clearInterval(t); return; }
+    const v=document.getElementById('view'), annWait=(()=>{ try{ return !localStorage.getItem('abeer.ann.stories1')&&tries<60 }catch(e){ return false } })(), busy=annWait||document.getElementById('ann-sh')||document.querySelector('dialog[open]')||document.body.classList.contains('gated');
+    if(busy||!v||!v.querySelector('.live,.hb-entry')){ ready=0; return; }
+    if(++ready>=3){ clearInterval(t); show(); }
+  },500);
 })();
 </script>
 
