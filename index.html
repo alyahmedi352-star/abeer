@@ -569,6 +569,7 @@ const SECTIONS=[
  {id:'homework',t:'الواجبات والمسابقات',c:'#B07A2A',i:'game',d:'واجبات ومسابقات برابط تفاعلي'},
  {id:'assessments',t:'الأنشطة التقويمية',c:'#5B5F9E',i:'check',d:'أسئلة قصيرة ونشاطات عملية'},
  {id:'harvest',t:'حصاد الوحدات',c:'#9A7428',i:'layers',d:'مراجعة شاملة لكل وحدة'},
+ {id:'champions',t:'نجوم الواجبات',c:'#C8902F',i:'star',d:'الأكثر مواظبة على حل الواجبات وحصاد الوحدات في كل شعبة هذا الأسبوع'},
  {id:'assistive',t:'التقنيات المساعدة',c:'#3F6F7F',i:'tool',d:'لوحات وأدوات تعين على التعلّم'},
  {id:'workshops',t:'الورش التدريبية',c:'#2E5E8C',i:'work',d:'ورش لتطوير المهارات الرقمية للمعلمات والمعلمين والمشرفات والمشرفين'},
  {id:'initiatives',t:'المبادرات',c:'#5B5F9E',i:'flag',d:'إثراء رقمي وانضباط رقمي'},
@@ -3266,6 +3267,99 @@ body.gated #hwTk{display:none}
     if(busy||!v||!v.querySelector('.live,.hb-entry')){ ready=0; return; }
     if(++ready>=3){ clearInterval(t); show(); }
   },500);
+})();
+</script>
+<style>
+/* ===== قسم «نجوم الواجبات» ===== */
+.chv .bn{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,var(--brand,#173F55),var(--brand-2,#225C78));color:#fff;padding:22px 20px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 26px rgba(0,0,0,.15)}
+.chv .bn .ico{font-size:3.2rem;flex:none;animation:chB 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.chv .bn h1{margin:0;font-size:1.7rem;color:#F2CF8A}.chv .bn p{margin:4px 0 0;font-weight:700;line-height:1.7}
+.chv .bn .sp{position:absolute;color:#FFE9A8;animation:chT 1.8s ease-in-out infinite;pointer-events:none}
+.chv .wk{display:inline-block;margin-top:8px;background:rgba(255,255,255,.14);border:1px solid rgba(242,207,138,.45);border-radius:99px;padding:4px 14px;font-weight:800;font-size:.92rem}
+.chv .gh{margin:22px 0 10px;color:var(--brand-2);font-size:1.25rem}
+.chv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.chv .cl{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(0,0,0,.05)}
+.chv .cl h3{margin:0 0 10px;font-size:1.1rem;display:flex;align-items:center;gap:8px;color:var(--brand)}
+.chv .st{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;margin:6px 0;background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.chv .st.r1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 30%,transparent),color-mix(in srgb,var(--gold) 8%,transparent));box-shadow:inset 0 0 0 1.5px var(--gold)}
+.chv .st .md{font-size:1.6rem;flex:none}.chv .st b{font-size:1.08rem;flex:1}
+.chv .st small{flex:none;font-weight:800;color:var(--muted);white-space:nowrap}
+.chv .emp{color:var(--muted);font-weight:700;text-align:center;padding:12px 6px;border:1.5px dashed var(--line);border-radius:14px}
+.chv .cta{margin-top:18px;text-align:center;background:var(--paper);border:2px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:18px;padding:16px;font-weight:800;line-height:1.8}
+.chv .cta .btn{margin-top:8px}
+.chv .own{margin-top:16px;background:var(--chip);border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.8}
+@keyframes chB{50%{transform:translateY(-7px) rotate(-5deg)}}@keyframes chT{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}}
+@media (max-width:600px){.chv .bn{padding:18px 14px}.chv .bn h1{font-size:1.4rem}.chv .bn .ico{font-size:2.5rem}}
+</style>
+<script>
+/* ===== قسم «نجوم الواجبات»: أكثر 3 طلبة مواظبة في كل شعبة هذا الأسبوع =====
+   يُحسب من «نتائج الطلبة» عند دخول المعلمة بحسابها، ويُنشر في settings/champions الاسم الأول وعدد الحلول فقط. */
+(function(){
+  const SEC='champions', MIN=60;
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const R=()=>{ try{ return role() }catch(e){ return 'viewer' } };
+  const GRN={g1:['أول',1],g3:['ثالث',3]}, GNAME={g1:'الصف الأول',g3:'الصف الثالث'};
+  const nCls2=r=>{ const raw=String(r.cls||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); const g=GRN[r.gid]; if(!g) return '';
+    let d=(raw.match(/\d+/g)||[]).map(Number); if(d.length>=2){ const k=d.indexOf(g[1]); if(k>=0) d.splice(k,1); } const n=d[0]; return (n>=1&&n<=9)?g[0]+'/'+n:''; };
+  const weekStart=(t)=>{ const d=new Date(t||Date.now()); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()); return d; };
+  const wkKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  const fmt=d=>d.toLocaleDateString('ar-OM',{day:'numeric',month:'long'});
+  const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+  S._champ=S._champ||null; let loading=false, computing=false, computedOnce=false;
+
+  async function load(force){
+    if(loading||(!force&&S._champ)||!window.FDB) return; loading=true;
+    try{ const d=await FDB.doc('settings/champions').get(); S._champ=d.exists?d.data():{}; }catch(e){ S._champ={err:1}; }
+    loading=false; if(location.hash==='#'+SEC) render();
+  }
+  /* الحساب: للمعلمة صاحبة المنصة فقط */
+  async function compute(manual){
+    if(computing||R()!=='owner'||!window.FDB) return; computing=true;
+    try{
+      const ws=weekStart(), from=ws.getTime();
+      const q=await FDB.collection('results').get();
+      const per={}; /* gid -> cls -> key -> {n, titles:Set, sum, cnt} */
+      q.docs.forEach(doc=>{ const r=doc.data(); if(!GRN[r.gid]) return; if(!['واجب','حصاد'].includes(r.type)) return;
+        if((r.at||0)<from||(+r.pct||0)<MIN) return; const cls=nCls2(r); const nm=String(r.name||'').trim(); if(!cls||!nm) return;
+        const G=per[r.gid]=per[r.gid]||{}, C=G[cls]=G[cls]||{}, k=nm.replace(/\s+/g,' ');
+        const x=C[k]=C[k]||{n:first(nm),t:new Set(),sum:0,cnt:0,last:0}; x.t.add(r.type+'|'+(r.title||'')); x.sum+=(+r.pct||0); x.cnt++; x.last=Math.max(x.last,r.at||0); });
+      const out={week:wkKey(ws),from,at:Date.now(),g:{}};
+      Object.keys(per).forEach(g=>{ out.g[g]={}; Object.keys(per[g]).forEach(c=>{
+        out.g[g][c]=Object.values(per[g][c]).sort((a,b)=>b.t.size-a.t.size||(b.sum/b.cnt)-(a.sum/a.cnt)||a.last-b.last).slice(0,3).map(x=>({n:x.n,c:x.t.size})); }); });
+      const old=S._champ&&S._champ.week===out.week?JSON.stringify(S._champ.g||{}):'';
+      if(manual||old!==JSON.stringify(out.g)){ await FDB.doc('settings/champions').set(out); }
+      S._champ=out; computedOnce=true; if(manual) toast('حُدّثت لوحة نجوم الواجبات');
+    }catch(e){ if(manual) toast('تعذّر تحديث اللوحة'); }
+    computing=false; if(location.hash==='#'+SEC) render();
+  }
+  window.champRefresh=()=>compute(true);
+  /* تحديث تلقائي مرة في كل جلسة عند دخول المعلمة */
+  const auto=setInterval(()=>{ if(computedOnce){ clearInterval(auto); return; } if(R()==='owner'&&window.FDB){ clearInterval(auto); compute(false); } },2000);
+
+  function view(){
+    const v=document.getElementById('view'); if(!v) return;
+    load(false);
+    const ch=S._champ, cur=wkKey(weekStart()), fresh=ch&&ch.week===cur;
+    const gs=(S.grade==='الصف الأول')?['g1']:(S.grade==='الصف الثالث')?['g3']:['g1','g3'];
+    const ws=weekStart(), we=new Date(ws.getTime()+4*864e5);
+    const meds=['🥇','🥈','🥉'];
+    const card=(g,c)=>{ const L=(ch&&ch.g&&ch.g[g]&&ch.g[g][c])||[];
+      return `<div class="cl"><h3>🏫 الشعبة ${E(c)}</h3>${L.length?L.map((x,k)=>`<div class="st r${k+1}"><span class="md">${meds[k]}</span><b>${E(x.n)}</b><small>⭐ ${x.c} ${x.c===1?'حلّ':x.c===2?'حلّان':'حلول'}</small></div>`).join(''):`<div class="emp">✨ كن أول نجم في شعبتك هذا الأسبوع!</div>`}</div>`; };
+    let body='';
+    if(!ch) body='<p class="muted" style="margin-top:16px">جارٍ تحميل النجوم…</p>';
+    else if(ch.err) body='<p class="muted" style="margin-top:16px">تعذّر تحميل اللوحة الآن. تحقّق من الاتصال بالإنترنت.</p>';
+    else body=gs.map(g=>{ const keys=[1,2,3,4,5].map(n=>GRN[g][0]+'/'+n); return `<h2 class="gh">⭐ ${GNAME[g]}</h2><div class="grid">${keys.map(c=>card(g,c)).join('')}</div>`; }).join('');
+    v.innerHTML=`<nav class="crumb"><a href="#home">الرئيسية</a><span>/</span><span>نجوم الواجبات</span></nav>
+    <div class="chv">
+      <section class="bn"><span class="sp" style="top:14px;left:26px">✦</span><span class="sp" style="top:54px;left:110px;animation-delay:.8s">✦</span><span class="sp" style="bottom:16px;left:56px;animation-delay:1.5s">✦</span>
+        <div class="ico">🏆</div><div><h1>نجوم الواجبات</h1><p>الأكثر مواظبة على حل الواجبات وحصاد الوحدات في كل شعبة</p>
+        <span class="wk">${fresh?`📅 هذا الأسبوع: ${fmt(ws)} – ${fmt(we)}`:(ch&&ch.week?'📅 أسبوع جديد بدأ… النجوم تظهر قريبًا':`📅 هذا الأسبوع: ${fmt(ws)} – ${fmt(we)}`)}</span></div></section>
+      ${ch&&ch.week&&!fresh?'<p class="muted" style="margin-top:12px;font-weight:700">بدأ أسبوع جديد! حُلّ واجباتك ليظهر اسمك هنا. ✨</p>':body}
+      <div class="cta">🌟 كل واجب أو حصاد تحلّه بنتيجة ${MIN}% فأكثر يُحسب لك نجمة في اللوحة.<br>تتجدّد اللوحة كل أسبوع… حُلّ واجباتك وقد يكون اسمك هنا!<br><button class="btn add" onclick="location.hash='homework'">✏️ حلّ واجبك الآن</button></div>
+      ${R()==='owner'?`<div class="own">⚙️ <b>للمعلمة:</b> تُحسب اللوحة تلقائيًا من «نتائج الطلبة» عند دخولك المنصة بحسابك، ويُنشر للطلبة الاسم الأول وعدد الحلول فقط. آخر تحديث: ${ch&&ch.at?new Date(ch.at).toLocaleString('ar-OM'):'—'}<br><button class="btn sm ghost" onclick="champRefresh()" style="margin-top:6px">🔄 تحديث الآن</button> · لإخفاء القسم عن الطلبة استخدمي «إدارة الأقسام».</div>`:''}
+    </div>`;
+  }
+  const _r=window.render; window.render=function(){ const r=_r.apply(this,arguments); if(location.hash==='#'+SEC){ try{ view() }catch(e){ console.warn(e) } } return r; };
 })();
 </script>
 
