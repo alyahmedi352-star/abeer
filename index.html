@@ -984,7 +984,7 @@ function renderSection(sec){
   ${sec.id==='assessments'?`<section class="pnote" role="note"><span class="pn-ic" aria-hidden="true">💌</span><div><h2>إلى أولياء الأمور الكرام</h2><p>يسعدنا أن نطمئنكم أنّ <b>الأسئلة القصيرة</b> و<b>الأنشطة العملية</b> و<b>المشروع</b> المعروضة هنا قد طبّقها أبناؤنا <b>داخل الحصة الدراسية</b> بإشراف المعلمة، فلا حاجة إلى تنزيلها أو حلّها في المنزل.</p><p>نعرضها لكم لتطّلعوا على ما يتعلّمه أبناؤكم، وتشاركوهم فرحة الإنجاز 🌟</p><small>👩‍🏫 للزميلات المعلمات: يمكنكنّ تحميل الأوراق وطباعتها من زرّ «تحميل» في كل بطاقة.</small><span class="pn-sg">مع خالص التقدير · أ. عبير صالح اليحمدية</span></div></section>`:''}
   ${showUnits?`<div class="units" role="group" aria-label="الوحدات"><button class="chip" aria-pressed="${!S.unit}" onclick="S.unit=0;sfx.click();render();flyIn()">كل الوحدات</button>${unitNames(S.grade,S.sem).map((n,k)=>`<button class="chip" aria-pressed="${S.unit===k+1}" onclick="S.unit=${k+1};sfx.click();render();flyIn()">${esc(n)} (${cnt(k+1)})</button>`).join('')}</div>`:''}
   ${toolsBar((canEditFiles()?`<button class="btn ghost" onclick="editUnits()">أسماء الوحدات</button> <button class="btn add" onclick="editItem(null,'${sec.id}')">إضافة ملف</button>`:''))}
-  ${items.length?groupHtml(items):(()=>{const other=S.items.filter(i=>i.section===sec.id).length; return `<div class="empty">${other&&S.grade!=='all'?`لا عناصر في هذا القسم ${gtxt()}، ويوجد ${other.toLocaleString('ar-EG')} في صفوف أخرى.<br><button class="btn" style="margin-top:10px" onclick="S.grade='all';LS.set('grade','all');S.unit=0;render();flyIn()">اعرض كل الصفوف</button>`:(canEditFiles()?'لا عناصر هنا بعد. أضيفي أول ملف بزر «إضافة ملف».':'لا عناصر في هذا القسم '+gtxt()+' بعد.')}</div>`})()}`;
+  ${items.length?groupHtml(items):(()=>{const other=S.items.filter(i=>i.section===sec.id).length; return `<div class="empty">${other&&S.grade!=='all'&&!(window.gLock&&gLock())?`لا عناصر في هذا القسم ${gtxt()}، ويوجد ${other.toLocaleString('ar-EG')} في صفوف أخرى.<br><button class="btn" style="margin-top:10px" onclick="S.grade='all';LS.set('grade','all');S.unit=0;render();flyIn()">اعرض كل الصفوف</button>`:(canEditFiles()?'لا عناصر هنا بعد. أضيفي أول ملف بزر «إضافة ملف».':'لا عناصر في هذا القسم '+gtxt()+' بعد.')}</div>`})()}`;
 }
 function editUnits(){
   $('#dlgT').textContent='أسماء الوحدات لكل صف وفصل';
@@ -3385,5 +3385,22 @@ body.gated #hwTk{display:none}
 @media (hover:hover){.card{transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px color-mix(in srgb,var(--brand-2) 28%,transparent),0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}}
 @media (prefers-reduced-motion:reduce){:root:is([data-palette="ocean"],[data-palette="sapphire"],[data-palette="starry"],[data-palette="dusk"],[data-palette="garnet"],[data-palette="amber"],[data-palette="forest"]) .sidenav{animation:none}}
 </style>
+<script>
+/* ---- قفل الصف: طالب الصف الأول يرى الصف الأول فقط، وطالب الصف الثالث يرى الصف الثالث فقط ---- */
+(function(){
+  window.gLock=function(){ try{ return (role()==='viewer'&&S.member&&!S.denied&&/^الصف/.test(S.member.group||''))?S.member.group:null }catch(e){ return null } };
+  const REAL=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع'];
+  const _gOk=window.gradeOk;
+  window.gradeOk=function(i){ const L=gLock(); if(L){ if(S.grade!==L) S.grade=L; if(i&&REAL.includes(i.grade)&&i.grade!==L) return false; } return _gOk(i); };
+  const _rg=window.renderGrades;
+  window.renderGrades=function(){ const L=gLock(); if(L&&S.grade!==L){ S.grade=L; S.unit=0; }
+    _rg.apply(this,arguments);
+    if(L){ const el=document.getElementById('grades'); if(el) el.querySelectorAll('.gr').forEach(b=>{ if(b.dataset.g!==L) b.remove(); else b.setAttribute('aria-pressed','true'); }); } };
+  const _r=window.render;
+  window.render=function(){ const L=gLock(); if(L&&S.grade!==L){ S.grade=L; S.unit=0; } return _r.apply(this,arguments); };
+  const _oi=window.openItem;
+  window.openItem=function(id){ const L=gLock(); if(L){ const i=(S.items||[]).find(x=>x.id===id); if(i&&REAL.includes(i.grade)&&i.grade!==L){ try{toast('هذا المحتوى ليس لصفك 🌟')}catch(e){} return; } } return _oi.apply(this,arguments); };
+})();
+</script>
 </body>
 </html>
