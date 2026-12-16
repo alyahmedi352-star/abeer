@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة رسالة · الدرس 3.3 تواصل · الصف الأول</title>
+<style>
+@font-face{font-family:Tajawal;font-weight:500;src:url(fonts/Tajawal-Medium.ttf)}
+@font-face{font-family:Tajawal;font-weight:700;src:url(fonts/Tajawal-Bold.ttf)}
+@font-face{font-family:Tajawal;font-weight:800;src:url(fonts/Tajawal-ExtraBold.ttf)}
+:root{--d:#173F55;--d2:#225C78;--g:#D9A64E;--g2:#F2CF8A;--bg:#EEF3F4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,Tahoma,sans-serif;background:var(--bg);color:var(--d)}
+.hero{background:linear-gradient(135deg,var(--d),var(--d2));color:#fff;position:relative;overflow:hidden;padding:34px 20px 40px;text-align:center}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(242,207,138,.25);animation:ring 6s linear infinite}
+.hero::before{width:420px;height:420px;top:-160px;left:-120px}.hero::after{width:300px;height:300px;bottom:-140px;right:-60px;animation-delay:-3s}
+@keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.hero .tag{display:inline-block;background:rgba(217,166,78,.2);border:1px solid var(--g);color:var(--g2);border-radius:30px;padding:4px 16px;font-weight:700}
+.hero h1{margin:12px 0 6px;font-size:clamp(28px,5vw,48px);font-weight:800}
+.hero p{margin:0;font-size:clamp(16px,2.2vw,21px);opacity:.92}
+.chars{display:flex;justify-content:center;gap:clamp(30px,10vw,160px);margin-top:14px}
+.chars img{height:clamp(110px,18vw,170px);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));animation:bob 3s ease-in-out infinite}
+.chars img:last-child{animation-delay:-1.5s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.env{position:absolute;font-size:34px;animation:fly 9s linear infinite;opacity:.8}
+@keyframes fly{0%{transform:translate(110vw,40px) rotate(-10deg)}100%{transform:translate(-20vw,-30px) rotate(10deg)}}
+main{max-width:1150px;margin:0 auto;padding:22px 16px 30px}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800;margin:26px 0 14px;display:flex;align-items:center;gap:10px}
+h2 span{background:var(--d);color:var(--g2);width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.btn{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 8px 20px rgba(23,63,85,.18);transition:transform .15s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-4px)}
+.btn b{font-size:24px;font-weight:800}.btn small{font-size:16px;opacity:.92}
+.btn i{font-style:normal;font-size:40px}
+.b1{background:linear-gradient(135deg,var(--d2),var(--d))}.b2{background:linear-gradient(135deg,#e0b35d,#b8862e)}.b3{background:linear-gradient(135deg,#3b8f8f,#1f6b6b)}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.vid{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(23,63,85,.12)}
+.vid video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+.vid div{padding:10px 14px;font-weight:800;font-size:19px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.file{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #d5e3e7;border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--d);font-weight:700;font-size:18px;transition:border-color .15s}
+.file:hover{border-color:var(--g)}
+.file span{font-size:28px}
+footer{text-align:center;padding:16px;background:var(--d);color:var(--g2);font-weight:700}
+</style>
+</head>
+<body>
+<section class="hero">
+ <div class="env" style="top:30px">✉️</div><div class="env" style="top:120px;animation-delay:-4s;font-size:26px">🕊️</div>
+ <div class="tag">الصف الأول · وحدة لنتصفّح · الدرس 3.3</div>
+ <h1>رحلة رسالة… من الماضي إلى المستقبل</h1>
+ <p>درس «تواصل»: كيف وصلت رسائلنا من الحمام الزاجل إلى البريد الإلكتروني؟</p>
+ <div class="chars"><img src="img/salem.png" alt="سالم"><img src="img/muzn.png" alt="مزن"></div>
+</section>
+<main>
+ <h2><span>▶</span> ابدأ الرحلة</h2>
+ <div class="big">
+  <a class="btn b1" href="simulation.html"><i>🎮</i><b>المحاكاة التفاعلية</b><small>رحلة الرسالة خطوة بخطوة</small></a>
+ </div>
+ <h2><span>🎬</span> فيديوهات الدرس</h2>
+ <div class="vids">
+  <div class="vid"><video controls preload="none" poster="img/v1_pigeon.jpg" src="videos/v1_pigeon.mp4"></video><div>🕊️ الحمام الزاجل</div></div>
+  <div class="vid"><video controls preload="none" poster="img/v2_bottle.jpg" src="videos/v2_bottle.mp4"></video><div>🍾 رسالة في زجاجة</div></div>
+  <div class="vid"><video controls preload="none" poster="img/v3_timeline.jpg" src="videos/v3_timeline.mp4"></video><div>⏳ تطوّر وسائل التواصل</div></div>
+  <div class="vid"><video controls preload="none" poster="img/v4_email.jpg" src="videos/v4_email.mp4"></video><div>📧 البريد الإلكتروني</div></div>
+ </div>
+</main>
+<footer>إعداد الأستاذة عبير صالح اليحمدية – مدرسة مزن المعرفة للصفوف <span dir="ltr">(1-4)</span></footer>
+</body>
+</html>
