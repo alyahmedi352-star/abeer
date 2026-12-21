@@ -2630,6 +2630,7 @@ try{ const v=location.hash.slice(1); if(/^(g1|g3|d\/)/.test(v)&&document.querySe
 /* إعلان: القصص التفاعلية الجديدة (يظهر مرة واحدة لكل زائر) */
 (function(){
  var KEY='abeer.ann.stories1',SEC='sec_1793450867741';
+ return; /* أُوقف إعلان القصص في الإجازة لتظهر نافذة «إجازة سعيدة» (ديسمبر 2026) */
  try{if(localStorage.getItem(KEY))return}catch(e){return}
  var css='#ann-sh{position:fixed;inset:0;z-index:2147482000;background:rgba(10,30,42,.62);display:flex;align-items:center;justify-content:center;padding:16px;animation:annF .35s ease both}'+
  '#ann-bx{position:relative;max-width:460px;width:100%;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,var(--brand-2,#225C78),var(--brand,#173F55));color:#fff;text-align:center;padding:26px 22px 22px;box-shadow:0 22px 60px rgba(0,0,0,.45),inset 0 0 0 2px var(--gold,#D9A64E);animation:annP .6s cubic-bezier(.2,1.4,.4,1) both;font-family:Tajawal,Cairo,sans-serif}'+
@@ -3278,7 +3279,7 @@ body.gated #hwTk{display:none}
   let tries=0, ready=0;
   const t=setInterval(()=>{ tries++;
     if(seen()||document.getElementById('pz-sh')||tries>1200){ clearInterval(t); return; }
-    const v=document.getElementById('view'), annWait=(()=>{ try{ return !localStorage.getItem('abeer.ann.stories1')&&tries<60 }catch(e){ return false } })(), busy=annWait||document.getElementById('ann-sh')||document.querySelector('dialog[open]')||document.body.classList.contains('gated');
+    const v=document.getElementById('view'), annWait=false, busy=annWait||document.getElementById('ann-sh')||document.querySelector('dialog[open]')||document.body.classList.contains('gated');
     if(busy||!v||!v.querySelector('.live,.hb-entry')){ ready=0; return; }
     if(++ready>=3){ clearInterval(t); show(); }
   },500);
