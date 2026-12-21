@@ -3238,7 +3238,7 @@ body.gated #hwTk{display:none}
 <script>
 /* ===== شريط تشجيع الواجبات والحصاد + نافذة الجوائز (دون أسماء) ===== */
 (function(){
-  const TXT='⏳ لا تؤجّل! حلّ <b>واجب اليوم</b> الآن واحصل فورًا على <b>شهادة تقدير باسمك</b> 📜 ✦ أنهِ <b>حصاد الوحدة</b> قبل الجميع واجمع النجوم والشارات ⭐🏅 ✦ <b>جوائز وشهادات</b> بانتظار المواظبين على حل الواجبات والحصاد 🎁 ✦ كل واجب تحلّه يقرّبك من الجائزة… أسرع! 🚀 ✦ افتح «حقيبة إنجازاتي» وشاهد إنجازاتك تكبر 🎒';
+  const TXT='🎉 <b>إجازة سعيدة يا أبطال!</b> انتهى الفصل الدراسي الأول وأنتم نجوم متألّقة 🌟 استمتعوا بإجازتكم مع أهلكم، والعبوا وتعلّموا واكتشفوا 🏖️🎈 ✦ ⏳ لا تؤجّل! حلّ <b>واجب اليوم</b> الآن واحصل فورًا على <b>شهادة تقدير باسمك</b> 📜 ✦ أنهِ <b>حصاد الوحدة</b> قبل الجميع واجمع النجوم والشارات ⭐🏅 ✦ <b>جوائز وشهادات</b> بانتظار المواظبين على حل الواجبات والحصاد 🎁 ✦ كل واجب تحلّه يقرّبك من الجائزة… أسرع! 🚀 ✦ افتح «حقيبة إنجازاتي» وشاهد إنجازاتك تكبر 🎒 ✦ 🔐 سرٌّ رقمي يُكشف قريبًا… <b>الفصل الدراسي الثاني</b> يحمل لكم مفاجآت لم تروها من قبل! 🎁 ✦ 🤖 هل تستطيع أن تجعل الحاسوب يُنفّذ أوامرك؟ في <b>«هيا نبرمج»</b> ستصبح مبرمجًا صغيرًا! 💻 ✦ 🧠 أوّل… <b>«لنفكر»</b> ألغاز وتحديات تُشعل عقلك 🔥 ✦ 🎨 ثالث… <b>«هيا نصمم»</b> أفكارك ستتحوّل إلى تصاميم مبهرة ✨ ✦ 🚀 العدّ التنازلي بدأ… استعدّوا يا أبطال، فالمغامرة القادمة أكبر وأمتع! ⏳';
   function tk(){
     let el=document.getElementById('hwTk');
     if(document.body.classList.contains('gated')){ if(el) el.remove(); return; }
@@ -3268,6 +3268,7 @@ body.gated #hwTk{display:none}
       <p>كل من يحل <b>الواجبات</b> و<b>حصاد الوحدات</b> أولًا بأول يحصل على:</p>
       <ul><li><em>📜</em>شهادة تقدير باسمك تظهر فور إرسال الواجب</li><li><em>⭐</em>نجوم وشارات تُضاف إلى «حقيبة إنجازاتي»</li><li><em>🎁</em>جوائز وشهادات للمتميزين المواظبين على الحل</li></ul>
       <span class="hu">⏳ أسرع… لا تؤجّل واجب اليوم إلى الغد!</span>
+      <div class="s2t"><b style="font-size:1.25rem;margin-bottom:4px">🎉 إجازة سعيدة يا أبطال! 🎈</b><small style="margin-bottom:8px">أحسنتم في الفصل الدراسي الأول 🌟 استمتعوا بإجازتكم مع أهلكم، وعودوا إلينا بنشاط وحماس 🏖️</small><b>🌙 ترقّبوا… الفصل الدراسي الثاني قادم قريبًا!</b><small>مغامرات رقمية جديدة ودروس برمجة مدهشة تنتظركم 🤖✨ أنهوا واجباتكم الآن لتبدؤوا الفصل الجديد أبطالًا 🏅</small></div>
       <div class="bt"><button class="go" data-go="homework">✏️ حلّ واجبك الآن</button><button class="go b2" data-go="harvest">🌾 حصاد الوحدة</button></div></div>`;
     document.body.appendChild(d);
     d.querySelectorAll('.go').forEach(b=>b.onclick=()=>close(b.dataset.go));
@@ -3286,6 +3287,10 @@ body.gated #hwTk{display:none}
 })();
 </script>
 <style>
+#pz-bx .s2t{position:relative;margin:12px 0 4px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,var(--brand,#173F55),var(--brand-2,#225C78));color:#fff;text-align:center;border:1.5px solid rgba(242,207,138,.7);animation:s2Glow 2.2s ease-in-out infinite}
+#pz-bx .s2t b{display:block;color:#F2CF8A;font-size:1.05rem;font-weight:900}
+#pz-bx .s2t small{display:block;margin-top:4px;font-size:.86rem;line-height:1.6;opacity:.95}
+@keyframes s2Glow{0%,100%{box-shadow:0 0 0 0 rgba(217,166,78,.45)}50%{box-shadow:0 0 16px 2px rgba(217,166,78,.45)}}
 /* ===== قسم «نجوم الواجبات» ===== */
 .chv .bn{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,var(--brand,#173F55),var(--brand-2,#225C78));color:#fff;padding:22px 20px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 26px rgba(0,0,0,.15)}
 .chv .bn .ico{font-size:3.2rem;flex:none;animation:chB 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
