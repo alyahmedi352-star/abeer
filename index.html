@@ -3201,7 +3201,7 @@ body.sec-ws #view .card .links a{display:inline-block!important;width:auto!impor
 #hwTk .l{flex:none;background:linear-gradient(180deg,#F2CF8A,#D9A64E);color:#3A2A0C;font-weight:900;padding:9px 14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 #hwTk .l i{font-style:normal;display:inline-block;animation:hwRing 1.6s ease-in-out infinite}
 #hwTk .m{flex:1;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-#hwTk .m span{display:inline-block;padding-inline-start:100%;animation:hwMq 38s linear infinite;font-weight:700}
+#hwTk .m span{display:inline-block;padding-inline-start:100%;animation:hwMq 45s linear infinite;font-weight:700}
 #hwTk:hover .m span{animation-play-state:paused}
 #hwTk .m b{color:#F2CF8A}
 #hwTk .go{flex:none;margin:0 8px;font:inherit;font-weight:900;font-size:13.5px;border:0;border-radius:999px;padding:6px 14px;background:#fff;color:var(--brand,#173F55);cursor:pointer;animation:hwPulse 2s ease-in-out infinite;white-space:nowrap}
@@ -3238,14 +3238,13 @@ body.gated #hwTk{display:none}
 <script>
 /* ===== شريط تشجيع الواجبات والحصاد + نافذة الجوائز (دون أسماء) ===== */
 (function(){
-  const TXT='🎉 <b>إجازة سعيدة يا أبطال!</b> انتهى الفصل الدراسي الأول وأنتم نجوم متألّقة 🌟 استمتعوا بإجازتكم مع أهلكم، والعبوا وتعلّموا واكتشفوا 🏖️🎈 ✦ ⏳ لا تؤجّل! حلّ <b>واجب اليوم</b> الآن واحصل فورًا على <b>شهادة تقدير باسمك</b> 📜 ✦ أنهِ <b>حصاد الوحدة</b> قبل الجميع واجمع النجوم والشارات ⭐🏅 ✦ <b>جوائز وشهادات</b> بانتظار المواظبين على حل الواجبات والحصاد 🎁 ✦ كل واجب تحلّه يقرّبك من الجائزة… أسرع! 🚀 ✦ افتح «حقيبة إنجازاتي» وشاهد إنجازاتك تكبر 🎒 ✦ 🔐 سرٌّ رقمي يُكشف قريبًا… <b>الفصل الدراسي الثاني</b> يحمل لكم مفاجآت لم تروها من قبل! 🎁 ✦ 🤖 هل تستطيع أن تجعل الحاسوب يُنفّذ أوامرك؟ في <b>«هيا نبرمج»</b> ستصبح مبرمجًا صغيرًا! 💻 ✦ 🧠 أوّل… <b>«لنفكر»</b> ألغاز وتحديات تُشعل عقلك 🔥 ✦ 🎨 ثالث… <b>«هيا نصمم»</b> أفكارك ستتحوّل إلى تصاميم مبهرة ✨ ✦ 🚀 العدّ التنازلي بدأ… استعدّوا يا أبطال، فالمغامرة القادمة أكبر وأمتع! ⏳';
+  const TXT='🎉 <b>إجازة سعيدة يا أبطال!</b> ✦ 🚀 الفصل الثاني قادم… ترقّبوا ✨';
   function tk(){
     let el=document.getElementById('hwTk');
     if(document.body.classList.contains('gated')){ if(el) el.remove(); return; }
     const m=document.querySelector('main'); if(!m) return;
     if(!el){ el=document.createElement('div'); el.id='hwTk'; el.setAttribute('role','status');
-      el.innerHTML=`<div class="l"><i>✏️</i> واجباتي</div><div class="m"><span>${TXT}</span></div><button class="go" type="button">حلّ الآن</button>`;
-      el.querySelector('.go').onclick=()=>{ location.hash='homework' }; }
+      el.innerHTML=`<div class="l"><i>🎈</i> إجازة سعيدة</div><div class="m"><span>${TXT}</span></div>`; }
     const bm=document.getElementById('bmTk'); const after=bm&&bm.parentNode===m.parentNode?bm:null;
     if(after){ if(after.nextSibling!==el) after.parentNode.insertBefore(el,after.nextSibling); }
     else if(el.nextSibling!==m||el.parentNode!==m.parentNode) m.parentNode.insertBefore(el,m);
@@ -3254,22 +3253,21 @@ body.gated #hwTk{display:none}
   try{tk()}catch(e){}
 
   /* نافذة الجوائز: مرة واحدة في اليوم، بعد دخول المنصة، ولا تظهر فوق نافذة أخرى */
-  const KEY='abeer.prize.day', today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+  const KEY='abeer.holiday.day', today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
   function seen(){ try{ return localStorage.getItem(KEY)===today() }catch(e){ return true } }
   function close(go){ try{localStorage.setItem(KEY,today())}catch(e){} const n=document.getElementById('pz-sh'); if(n) n.remove(); if(go) location.hash=go; }
   function show(){
     if(document.getElementById('pz-sh')||seen()) return;
-    const d=document.createElement('div'); d.id='pz-sh'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','جوائز وشهادات لمن يحل الواجبات والحصاد');
+    const d=document.createElement('div'); d.id='pz-sh'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','إجازة سعيدة يا أبطال');
     d.innerHTML=`<div id="pz-bx"><button class="x" aria-label="إغلاق">✕</button>
       <i class="s" style="top:16px;right:22px">✦</i><i class="s" style="top:70px;left:40px;animation-delay:.5s">✦</i><i class="s" style="top:34px;right:36%;animation-delay:1s;font-size:12px">✦</i><i class="s" style="bottom:110px;right:14px;animation-delay:1.4s">✦</i>
-      <span class="nw">🎁 جوائز وشهادات بانتظارك 🎁</span>
-      <div class="tr" aria-hidden="true"><span>📜</span><span>🏆</span><span>⭐</span></div>
-      <h2>حلّ واجباتك… واربح!</h2>
-      <p>كل من يحل <b>الواجبات</b> و<b>حصاد الوحدات</b> أولًا بأول يحصل على:</p>
-      <ul><li><em>📜</em>شهادة تقدير باسمك تظهر فور إرسال الواجب</li><li><em>⭐</em>نجوم وشارات تُضاف إلى «حقيبة إنجازاتي»</li><li><em>🎁</em>جوائز وشهادات للمتميزين المواظبين على الحل</li></ul>
-      <span class="hu">⏳ أسرع… لا تؤجّل واجب اليوم إلى الغد!</span>
-      <div class="s2t"><b style="font-size:1.25rem;margin-bottom:4px">🎉 إجازة سعيدة يا أبطال! 🎈</b><small style="margin-bottom:8px">أحسنتم في الفصل الدراسي الأول 🌟 استمتعوا بإجازتكم مع أهلكم، وعودوا إلينا بنشاط وحماس 🏖️</small><b>🌙 ترقّبوا… الفصل الدراسي الثاني قادم قريبًا!</b><small>مغامرات رقمية جديدة ودروس برمجة مدهشة تنتظركم 🤖✨ أنهوا واجباتكم الآن لتبدؤوا الفصل الجديد أبطالًا 🏅</small></div>
-      <div class="bt"><button class="go" data-go="homework">✏️ حلّ واجبك الآن</button><button class="go b2" data-go="harvest">🌾 حصاد الوحدة</button></div></div>`;
+      <span class="nw">🎉 إجازة سعيدة يا أبطال 🎉</span>
+      <div class="tr" aria-hidden="true"><span>🏖️</span><span>🎈</span><span>⭐</span></div>
+      <h2>إجازة سعيدة يا أبطال!</h2>
+      <p>أحسنتم في <b>الفصل الدراسي الأول</b> 🌟 كنتم نجومًا متألّقة في التعلّم والإبداع.</p>
+      <ul><li><em>🏖️</em>استمتعوا بإجازتكم مع أهلكم</li><li><em>📚</em>العبوا وتعلّموا واكتشفوا أشياء جديدة</li><li><em>💪</em>عودوا إلينا بنشاط وحماس</li></ul>
+      <div class="s2t"><b>🚀 الفصل الثاني قادم… مغامرة البرمجة بانتظاركم!</b><small>ترقّبوا ✨</small></div>
+      <div class="bt" style="grid-template-columns:1fr;margin-top:14px"><button class="go" data-go="">💛 محبّتكم: الأستاذة عبير اليحمدية</button></div></div></div>`;
     document.body.appendChild(d);
     d.querySelectorAll('.go').forEach(b=>b.onclick=()=>close(b.dataset.go));
     d.querySelector('.x').onclick=()=>close('');
