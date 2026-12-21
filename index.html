@@ -669,7 +669,7 @@ function renderGrades(){
 function renderSems(){
   let sm=document.getElementById('sems');
   if(!sm){ const gr=$('#grades'); if(!gr) return; gr.insertAdjacentHTML('afterend','<div class="grades sems" id="sems" role="group" aria-label="اختيار الفصل الدراسي"></div>'); sm=document.getElementById('sems'); }
-  sm.innerHTML=[1,2].map(n=>`<button class="sem-b" aria-pressed="${S.sem===n}" data-sem="${n}"><i></i>${SEM_NAME[n]}</button>`).join('');
+  sm.innerHTML=[1,2].map(n=>`<button class="sem-b" aria-pressed="${S.sem===n}" data-sem="${n}"><i></i>${SEM_NAME[n]}${n===2?'<span class="sem-soon">قريبًا</span>':''}</button>`).join('');
   sm.querySelectorAll('.sem-b').forEach(b=>b.onclick=()=>setSem(+b.dataset.sem));
 }
 function setSem(n){ n=n===2?2:1; if(S.sem===n) return; S.sem=n; S.unit=0; try{sfx.click()}catch(e){} render(); try{flyIn()}catch(e){} }
@@ -3055,6 +3055,8 @@ body.sec-ws #view .card .links a{display:inline-block!important;width:auto!impor
 .sem-b i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--gold)}
 .sem-b[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),var(--gold-2,#F2CF8A));color:#2A1C05;box-shadow:0 4px 12px rgba(217,166,78,.35)}
 .sem-b[aria-pressed="true"] i{background:var(--brand)}
+.sem-soon{display:inline-block;margin-inline-start:2px;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--brand-2,#225C78),var(--brand,#173F55));box-shadow:0 0 0 0 rgba(217,166,78,.6);animation:semSoon 1.8s ease-in-out infinite}
+@keyframes semSoon{0%,100%{box-shadow:0 0 0 0 rgba(217,166,78,.55);transform:scale(1)}50%{box-shadow:0 0 0 6px rgba(217,166,78,0);transform:scale(1.06)}}
 .hb-gr.hb-sem{margin-top:10px}
 .hb-gr button{padding:8px 18px;border-radius:99px;background:var(--chip);color:var(--text);border:0;font:inherit;font-weight:800;cursor:pointer}
 .hb-gr button.on{background:var(--brand);color:#fff}
