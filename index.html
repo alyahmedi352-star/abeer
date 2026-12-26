@@ -1244,13 +1244,13 @@ dlg.addEventListener('close',()=>{S._openId=null});
 <script>
 /* ================= Firebase layer (GitHub edition) v2: lock + stats ================= */
 (function(){
-if(!window.firebase){console.warn('firebase not loaded');return}
+if(!window.firebase){console.warn('firebase not loaded'); try{ const g=new URLSearchParams(location.search).get('go')||''; if(/^pres[\w-]+\.html$/.test(g)) location.replace(g+'?in=1') }catch(e){} return}
 const CFG={apiKey:"AIzaSyAaHsbkUOcYi1cAI2A1UG46XS38sdoOdz0",authDomain:"abeer-platform-cf812.firebaseapp.com",projectId:"abeer-platform-cf812",storageBucket:"abeer-platform-cf812.firebasestorage.app",messagingSenderId:"941687915468",appId:"1:941687915468:web:90eb0930af29e5adf79369"};
 const OWNER='alyahmedi.352@gmail.com', SUP='muniraalharasi567@gmail.com';
 /* ===== المشرفون والمشرفات الإضافيون: اكتبي البريد بين علامتي تنصيص، وافصلي بينها بفاصلة ===== */
 const SUPS_EXTRA=[ 'sooon1002003000@gmail.com' ].map(e=>e.trim().toLowerCase());
 const GROUPS=[['g1','الصف الأول'],['g2','الصف الثاني'],['g3','الصف الثالث'],['g4','الصف الرابع'],['tch','المعلمات']];
-const GNAME=Object.fromEntries([...GROUPS,['vis','زوار']]);
+const GNAME=Object.fromEntries([...GROUPS,['vis','زوار'],['ext','معلمات من مدارس أخرى']]);
 firebase.initializeApp(CFG);
 const fdb=firebase.firestore(), fauth=firebase.auth(), INC=n=>firebase.firestore.FieldValue.increment(n);
 window.FDB=fdb;
@@ -1299,7 +1299,7 @@ function subPublic(){
   pubSubs.push(fdb.doc('settings/units').onSnapshot(watch('units',s=>{ S.units=s.exists?s.data():{}; rerender(); }),()=>{}));
   if(S.owner) fdb.doc('config/ver').get().then(d=>{ if(!d.exists) bumpVer() }).catch(()=>{});
 }
-fdb.doc('config/lock').onSnapshot(s=>{ S.locked=!!(s.exists&&s.data().on); if(S.authReady) render(); },()=>{});
+fdb.doc('config/lock').onSnapshot(s=>{ S.locked=!!(s.exists&&s.data().on); S.lockReady=true; if(S.authReady) render(); },()=>{ S.lockReady=true; if(S.authReady) render(); });
 let staffSubs=[];
 function staffOn(){
   staffOff();
@@ -1324,7 +1324,7 @@ fauth.onAuthStateChanged(async u=>{
   if(r!=='viewer'){ S.names[S.uid]=r==='owner'?'أ. عبير اليحمدية':'المشرفة';
     try{await fdb.doc('people/'+S.uid).set({name:S.names[S.uid],role:r,email:S.email})}catch(e){}
     staffOn(); } else { staffOff(); await loadMember(); applyMemberGrade(); }
-  S.authReady=true; subPublic(); render(); visit(); try{ owlHello() }catch(e){}
+  S.authReady=true; S._needVisit=1; subPublic(); render(); try{ owlHello() }catch(e){}
 });
 function applyMemberGrade(){ if(S.member&&/^الصف/.test(S.member.group)&&!S._gradeSet){ S.grade=S.member.group; S._gradeSet=1; } }
 /* ---- gate (class codes) ---- */
@@ -1335,32 +1335,58 @@ window.joinCode=async function(){
   if(!/^[A-Za-z0-9\u0600-\u06FF_-]{3,30}$/.test(code)){er.textContent='الرمز غير صحيح';sfx.no&&sfx.no();return}
   er.textContent='لحظة…';
   for(const [gid,gname] of GROUPS){
-    try{ await fdb.doc('members/'+S.uid).set({code,group:gname,gid,at:Date.now()}); S.member={code,group:gname,gid}; S.denied=false; S._gradeSet=0; applyMemberGrade(); subPublic(); sfx.ok(); toast('أهلًا بك! 🌟'); location.hash='home'; render(); visit(true); try{ owlHello() }catch(e){} return; }catch(e){}
+    try{ await fdb.doc('members/'+S.uid).set({code,group:gname,gid,at:Date.now()}); S.member={code,group:gname,gid}; S.denied=false; S._gradeSet=0; applyMemberGrade(); subPublic(); sfx.ok(); toast('أهلًا بك! 🌟'); extOff(); goAfter(); S._needVisit=0; render(); visit(true); try{ owlHello() }catch(e){} return; }catch(e){}
   }
   er.textContent='الرمز غير صحيح، تأكد منه واسأل معلمتك'; try{sfx.no()}catch(e){}
 };
-const GATE=()=>`<section class="block" style="max-width:520px;margin:20px auto;text-align:center">
-  <div style="font-size:3rem">🔐</div><h2 style="margin:6px 0">أهلًا بك في منصة عالمي الرقمي</h2>
-  <p class="muted" style="margin:0 0 10px">اكتب الرمز الذي أعطتك إياه المعلمة. تكتبه مرة واحدة فقط على هذا الجهاز.</p>
-  <input class="in" id="gCode" dir="ltr" style="text-align:center;font-size:1.4rem;font-weight:900;letter-spacing:3px" placeholder="الرمز" onkeydown="if(event.key==='Enter')joinCode()">
-  <p id="gErr" style="color:#C8443B;font-weight:800;min-height:1.3em;margin:8px 0"></p>
-  <button class="btn" style="font-size:1.1rem;padding:10px 28px" onclick="joinCode()">ادخل المنصة ⭐</button>
-  ${S._vis&&S._vis.on?`<div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)"><p class="muted" style="margin:0 0 8px">لست من طلبة الأستاذة عبير؟</p><button class="btn ghost" style="font-size:1.05rem;padding:9px 24px" onclick="joinVisitor()">🌍 الدخول كزائر</button></div>`:''}
-  <p class="muted" style="margin-top:14px;font-size:.85rem">👩‍🏫 المعلمات: اكتبن رمز المعلمات هنا لتفتح لكنّ المنصة بكل صفوفها.<br>الأستاذة عبير والمشرفة: <a href="#portal">بوابة المُلهِمات</a></p></section>`;
+/* ===== الرابط الذكي: بعد الدخول نفتح الصفحة المطلوبة نفسها، ونعدّ استفادة معلمات المدارس الأخرى ===== */
+const EXT='abeer.ext', lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, lsS=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const isExt=()=>!!(S.member&&S.member.gid==='vis'&&lsG(EXT)==='1');
+const extOff=()=>lsS(EXT,null);
+function goAfter(){ const h=location.hash.slice(1), m=h.match(/^(?:d\/|words\/)?g(\d)/), my=(S.member&&S.member.gid||'').match(/^g(\d)$/);
+  if(!h||h==='portal'||(m&&my&&m[1]!==my[1])) location.hash='home'; }
+/* عرض ويب فُتح برابطه المباشر: يمرّ بالمنصة ثم يعود إليه */
+const GO=(()=>{ try{ const g=new URLSearchParams(location.search).get('go')||''; return /^pres[\w-]+\.html$/.test(g)?g:'' }catch(e){ return '' } })();
+const dayNow=()=>new Date().toISOString().slice(0,10);
+let went=false;
+function goPres(){ if(!GO||went) return; went=true; lsS('abeer.in',dayNow()); const w=track('v',GO.replace(/\.html$/,''));
+  Promise.race([Promise.resolve(w),new Promise(r=>setTimeout(r,1200))]).then(()=>location.replace(GO+'?in=1')); }
+if(GO) setTimeout(()=>{ if(!went&&!S.lockReady) goPres() },9000);
+let lastL='';
+function afterRender(){ if(!S.authReady||!S.lockReady||needGate()) return; lsS('abeer.in',dayNow()); if(S._needVisit){ S._needVisit=0; visit(); } if(GO){ goPres(); return; }
+  const h=location.hash.slice(1); if(h===lastL) return; lastL=h; if(/^d\/g\ds?2?-\d-\d$/.test(h)) track('v','lesson-'+h.slice(2)); }
+document.addEventListener('click',e=>{ const a=e.target.closest('.ls-start[href],.ls-t[href]'); const h=location.hash.slice(1); if(a&&h.startsWith('d/')&&!a.classList.contains('ls-ans')) track('o','lesson-'+h.slice(2)); },true);
+window.canShareLesson=()=>role()!=='viewer'||!(S.member&&/^g\d$/.test(S.member.gid||''));
+window.copyLesson=async function(id){ const u=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'')+'#d/'+id; let ok=false;
+  try{ await navigator.clipboard.writeText(u); ok=true }catch(e){ try{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; document.body.append(t); t.select(); ok=document.execCommand('copy'); t.remove() }catch(x){} }
+  if(ok){ toast('نُسخ رابط الدرس ✅ الصقيه في واتساب') } else prompt('انسخي رابط الدرس:',u); };
+window.joinTeacher=function(){ const v=(($('#gSch')||{}).value||'').replace(/\s+/g,' ').trim().slice(0,60); return joinVisitor(true,v); };
+window.gateTab=function(t){ S._gt=t; render(); const f=document.querySelector('#gCode,#gSch'); if(f&&matchMedia('(hover:hover)').matches) f.focus(); };
+S._gt=GO?'t':'s';
+const GATE=()=>{ const vis=!!(S._vis&&S._vis.on), t=S._gt!=='s', code=S._gt!=='t'||!vis;
+  return `<section class="block gt"><h2>أهلًا بك في عالمي الرقمي</h2>
+  <div class="gt-tabs" role="group" aria-label="من أنت؟"><button aria-pressed="${!t}" onclick="gateTab('s')"><span>🎒</span>طالب / طالبة</button><button aria-pressed="${t}" onclick="gateTab('t')"><span>👩‍🏫</span>معلمة</button></div>
+  ${code?`<input class="in" id="gCode" dir="ltr" placeholder="${t?'رمز المعلمات':'اكتب رمز صفك'}" aria-label="${t?'رمز المعلمات':'رمز الصف'}" onkeydown="if(event.key==='Enter')joinCode()">`
+    :`<input class="in" id="gSch" maxlength="60" placeholder="اسم مدرستك (اختياري)" aria-label="اسم مدرستك (اختياري)" onkeydown="if(event.key==='Enter')joinTeacher()">`}
+  <button class="btn gt-go" onclick="${code?'joinCode()':'joinTeacher()'}">دخول</button>
+  <p id="gErr"></p>
+  <p class="gt-ft">${[t&&vis?(code?`<a href="#" onclick="event.preventDefault();gateTab('t')">ليس معي رمز</a>`:`<a href="#" onclick="event.preventDefault();gateTab('c')">معي رمز المعلمات</a>`):'',!t&&vis?`<a href="#" onclick="event.preventDefault();joinVisitor()">الدخول كزائر</a>`:'',`<a href="#portal">بوابة المُلهِمات</a>`].filter(Boolean).join('<i>·</i>')}</p></section>`; };
+document.head.insertAdjacentHTML('beforeend','<style>.gt{max-width:440px;margin:16px auto;text-align:center;padding:22px 20px 14px}.gt h2{margin:0 0 14px;font-size:1.35rem}.gt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.gt-tabs button{font:inherit;font-weight:800;font-size:1.05rem;color:var(--text);background:var(--chip);border:2px solid transparent;border-radius:14px;padding:10px 6px;cursor:pointer}.gt-tabs span{display:block;font-size:1.7rem;line-height:1.3}.gt-tabs button[aria-pressed="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--paper))}.gt .in{text-align:center;font-size:1.15rem;font-weight:800;width:100%;box-sizing:border-box}.gt-go{width:100%;margin-top:10px;font-size:1.15rem;padding:11px;justify-content:center}.gt #gErr{color:#C8443B;font-weight:800;margin:8px 0 0}.gt #gErr:empty{display:none}.gt-ft{margin:12px 0 0;font-size:.9rem}.gt-ft a{display:inline-block;padding:6px 4px}.gt-ft i{margin:0 6px;opacity:.5;font-style:normal}</style>');
 const _render0=window.render;
 window.render=function(){
   const g=needGate(); document.body.classList.toggle('gated',g);
   if(g){ if(S._vis===undefined) loadVisitor().then(()=>{ if(needGate()) render() }); try{renderGrades()}catch(e){} $('#view').innerHTML=GATE(); if(window.buildSide) try{buildSide()}catch(e){} return; }
   _render0.apply(this,arguments);
+  try{ afterRender() }catch(e){ console.warn(e) }
 };
 document.head.insertAdjacentHTML('beforeend','<style>body.gated .sidenav,body.gated .sn-burger,body.gated .gbar,body.gated #flinks{display:none!important}body.gated.has-sn{padding-right:0!important}.chip svg{width:20px;height:20px;display:block}.stt{width:100%;border-collapse:collapse;font-size:.9rem}.stt th,.stt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center}.stt td:first-child,.stt th:first-child{text-align:right}.stt th{background:var(--chip);position:sticky;top:0}.stwrap{overflow-x:auto;max-height:520px;overflow-y:auto}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.kpi{background:var(--chip);border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:1.6rem;font-weight:900;color:var(--brand-2)}.vbars{display:flex;align-items:flex-end;gap:4px;height:120px;padding:6px 0}.vbars div{flex:1;background:var(--brand-2);border-radius:5px 5px 0 0;position:relative;min-height:2px}.vbars span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted);white-space:nowrap}</style>');
 /* ---- stats tracking ---- */
-const gidNow=()=>S.member&&S.member.gid?S.member.gid:'vis';
+const gidNow=()=>isExt()?'ext':S.member&&S.member.gid?S.member.gid:'vis';
 function track(type,id){ if(!id||role()!=='viewer'||!S.uid) return; const k=type+'_'+gidNow();
-  fdb.doc('stats/'+id).set({[k]:INC(1)},{merge:true}).catch(()=>{}); }
+  return fdb.doc('stats/'+id).set({[k]:INC(1)},{merge:true}).catch(()=>{ if(isExt()) return fdb.doc('stats/'+id).set({[type+'_vis']:INC(1)},{merge:true}).catch(()=>{}) }); }
 function visit(force){ if(role()!=='viewer'||!S.uid) return; const day=new Date().toISOString().slice(0,10); const f='abeer.visit.'+day;
   try{ if(!force&&localStorage.getItem(f)) return; localStorage.setItem(f,'1') }catch(e){}
-  fdb.doc('visits/'+day).set({[gidNow()]:INC(1)},{merge:true}).catch(()=>{}); }
+  fdb.doc('visits/'+day).set({[gidNow()]:INC(1)},{merge:true}).catch(()=>{ if(isExt()) fdb.doc('visits/'+day).set({vis:INC(1)},{merge:true}).catch(()=>{}) }); }
 const _oi=window.openItem; window.openItem=function(id,tc){ track('v',id); return _oi.apply(this,arguments) };
 const _dl=window.download; window.download=function(id){ track('d',id); return _dl.apply(this,arguments) };
 document.addEventListener('click',e=>{ const a=e.target.closest('.links a'); if(!a) return; let id=S._openId;
@@ -1570,10 +1596,10 @@ window.setVisitor=async function(on){
     else b.set(fdb.doc('config/visitor'),{on:false,at:Date.now()});
     await b.commit(); await loadVisitor(true); sfx.ok(); toast(on?'سُمح بدخول الزوار 🌍':'أُوقف دخول الزوار'); render();
   }catch(e){ toast('تعذّر الحفظ') } };
-window.joinVisitor=async function(){
+window.joinVisitor=async function(teacher,school){
   const er=$('#gErr'); if(er) er.textContent='لحظة…';
   const v=await loadVisitor(true); if(!v||!v.on||!v.code){ if(er) er.textContent='دخول الزوار غير متاح الآن'; return; }
-  try{ await fdb.doc('members/'+S.uid).set({code:v.code,group:'زوار',gid:'vis',at:Date.now()}); S.member={code:v.code,group:'زوار',gid:'vis'}; S.denied=false; subPublic(); sfx.ok(); toast('أهلًا بك في المنصة! 🌍'); location.hash='home'; render(); visit(true); try{ owlHello() }catch(e){} }
+  try{ await fdb.doc('members/'+S.uid).set({code:v.code,group:'زوار',gid:'vis',at:Date.now()}); S.member={code:v.code,group:'زوار',gid:'vis'}; S.denied=false; subPublic(); sfx.ok(); toast(teacher===true?'أهلًا بكِ معلمتنا! 🌟':'أهلًا بك في المنصة! 🌍'); lsS(EXT,teacher===true?'1':null); if(teacher===true) fdb.doc('stats/ext_schools').set({[school||'لم تُذكر المدرسة']:INC(1)},{merge:true}).catch(()=>{}); goAfter(); S._needVisit=0; render(); visit(true); try{ owlHello() }catch(e){} }
   catch(e){ if(er) er.textContent='تعذّر الدخول كزائر الآن، حاول مرة أخرى'; }
 };
 window.setLock=async function(on){ if(on&&!(S._codes||[]).length) return toast('ضعي رمزًا واحدًا على الأقل قبل التفعيل');
@@ -1596,7 +1622,7 @@ window.renderStats=async function(head){
 function sumG(d,types,gid){ let n=0; types.forEach(t=>{ n+=(d&&d[t+'_'+gid])||0 }); return n; }
 function drawStats(head){
   const st=S._st||{}, vis=S._vis||[]; const T={all:['v','o','d'],v:['v'],o:['o'],d:['d']}[S.stMetric];
-  const gids=[...GROUPS.map(g=>g[0]),'vis'];
+  const gids=[...GROUPS.map(g=>g[0]),'vis','ext'];
   const rows=S.items.map(i=>{const d=st[i.id]||{}; const per=gids.map(g=>sumG(d,T,g)); return {i,per,tot:per.reduce((a,b)=>a+b,0)}}).sort((a,b)=>b.tot-a.tot);
   const tot=k=>Object.values(st).reduce((a,d)=>a+gids.reduce((x,g)=>x+((d[k+'_'+g])||0),0),0);
   const days=[...Array(14)].map((_,k)=>{const dt=new Date(Date.now()-(13-k)*864e5).toISOString().slice(0,10); const r=vis.find(v=>v.day===dt)||{}; return {dt,n:gids.reduce((a,g)=>a+(r[g]||0),0)}});
@@ -1610,8 +1636,17 @@ function drawStats(head){
    <div class="chips" style="margin-bottom:8px">${[['all','الكل'],['v','👁 العرض'],['o','🔗 فتح الروابط'],['d','⬇️ التنزيل']].map(([k,t])=>`<button class="chip" aria-pressed="${S.stMetric===k}" onclick="S.stMetric='${k}';drawStatsBtn()">${t}</button>`).join('')}
    <span style="flex:1"></span><button class="btn sm" onclick="exportStats()">⬇️ تصدير إلى Excel</button></div>
    <div class="stwrap"><table class="stt"><thead><tr><th>البطاقة</th><th>القسم</th><th>المجموع</th>${gids.map(g=>`<th>${GNAME[g]}</th>`).join('')}</tr></thead>
-   <tbody>${rows.map(r=>`<tr><td>${esc(r.i.title||'')}</td><td>${esc(secT(r.i.section))}</td><td><b>${r.tot}</b></td>${r.per.map(n=>`<td>${n||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+   <tbody>${rows.map(r=>`<tr><td>${esc(r.i.title||'')}</td><td>${esc(secT(r.i.section))}</td><td><b>${r.tot}</b></td>${r.per.map(n=>`<td>${n||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`+extStats(st,vis,gids);
   S._stRows=rows; S._stGids=gids; S._stHead=head;
+}
+function extStats(st,vis,gids){
+  const sch=Object.entries(st.ext_schools||{}).filter(x=>typeof x[1]==='number').sort((a,b)=>b[1]-a[1]);
+  const name=id=>{ const p=id.match(/^pres(\d)-(\d)-(\d)$/); if(p) return 'عرض ويب · الصف '+(p[1]==='1'?'الأول':'الثالث')+' · الدرس '+p[2]+'.'+p[3];
+    const m=id.match(/^lesson-(g\d)(s2)?-(\d)-(\d)$/); if(!m) return ''; const g=m[1]==='g1'?'الصف الأول':'الصف الثالث'; const l=hubLessons(g,m[2]?2:1).find(x=>x.id===id.slice(7)); return g+(m[2]?' · الفصل الثاني':'')+' · '+m[3]+'.'+m[4]+(l?' '+l.name:''); };
+  const L=Object.keys(st).filter(name).map(id=>({n:name(id),v:sumG(st[id],['v'],'ext'),o:sumG(st[id],['o'],'ext'),all:gids.reduce((a,g)=>a+sumG(st[id],['v'],g),0)})).sort((a,b)=>b.v-a.v||b.all-a.all);
+  return `<section class="block" id="extStats"><h2>👩‍🏫 معلمات من مدارس أخرى</h2><div class="kpis"><div class="kpi"><b>${sch.reduce((a,x)=>a+x[1],0)}</b>دخول لأول مرة</div><div class="kpi"><b>${vis.reduce((a,r)=>a+(r.ext||0),0)}</b>زيارة</div><div class="kpi"><b>${sch.filter(x=>x[0]!=='لم تُذكر المدرسة').length}</b>مدرسة</div></div>
+   <h3 style="margin:14px 0 4px">المدارس</h3>${sch.length?`<div class="chips">${sch.map(x=>`<span class="chip">${esc(x[0])} · ${x[1]}</span>`).join('')}</div>`:'<p class="muted" style="margin:0">لم تدخل معلمة من هذا الزر بعد.</p>'}
+   <h3 style="margin:14px 0 4px">صفحات الدروس والعروض</h3>${L.length?`<div class="stwrap"><table class="stt"><thead><tr><th>الدرس</th><th>فتحته المعلمات</th><th>استخدمن محتواه</th><th>فتحه الجميع</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.n)}</td><td><b>${x.v||'—'}</b></td><td>${x.o||'—'}</td><td>${x.all}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">يبدأ العدّ من أول فتح لصفحة درس بعد هذا التحديث.</p>'}</section>`;
 }
 window.drawStatsBtn=()=>drawStats(S._stHead);
 window.exportStats=function(){ const rows=S._stRows||[], gids=S._stGids||[]; const secT=id=>(window.ALLSECTIONS||SECTIONS).find(s=>s.id===id)?.t||'';
@@ -1858,7 +1893,7 @@ function lessonPage(id){
   $('#view').innerHTML=`<div class="hb">
    <div class="hb-gr" style="align-items:center"><a href="#${gs}">${ic('prev',18)} ${esc(g)}${sem===2?' · '+SEM_NAME[2]:''} · ${esc(unitTitle(g,l.u,sem).replace(/^الوحدة\s+\S+\s*:?\s*/,'')||UDEF[l.u-1])}</a></div>
    <div class="ls"><aside class="ls-a"><div class="ls-p">${posterItem?coverHtml(posterItem).replace('<img ','<img onclick="openItem(\''+posterItem.id+'\')" '):ic('img',80)}</div>
-     ${posterItem?`<button class="btn ghost" onclick="openItem('${posterItem.id}')">${ic('img',18)} تكبير البطاقة</button>`:''}<button class="btn ghost noprint" onclick="classMode()">📺 وضع الصف</button></aside>
+     ${posterItem?`<button class="btn ghost" onclick="openItem('${posterItem.id}')">${ic('img',18)} تكبير البطاقة</button>`:''}<button class="btn ghost noprint" onclick="classMode()">📺 وضع الصف</button>${window.canShareLesson&&canShareLesson()?`<button class="btn ghost noprint" onclick="copyLesson('${l.id}')">🔗 نسخ رابط الدرس</button>`:''}</aside>
     <section class="ls-m"><div class="ls-tg"><span>الدرس ${l.u}.${l.n}</span><span>${esc(g)} · ${UDEF[l.u-1]}</span></div>
      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">${esc(l.name)}</h1>${window.likeBtn?likeBtn('lesson-'+l.id):''}</div>${desc?`<p class="ds">${esc(desc)}</p>`:''}
      ${start?`<a class="ls-start" href="${esc(start)}" target="_blank" rel="noopener">${ic('play',26)} ابدأ الدرس التفاعلي</a>`:`<div class="ls-start" style="opacity:.55;box-shadow:none">الدرس التفاعلي قريبًا</div>`}
