@@ -1744,7 +1744,7 @@ const CAT2={'الصف الأول':[
  'الصف الثالث':[
   [1,1,'التعامل مع الخوارزميات',[],'s2t11'],[1,2,'البرمجة في Scratch',[],'s2t12'],[1,3,'تصحيح الأخطاء',[],'s2t13'],[1,4,'الدوران',[],'s2t14'],[1,5,'لنتدرّب على Scratch',[],'s2t15'],
   [1,6,'التكرارات',[],'s2t16'],[1,7,'لنتدرّب على التكرارات',[],'s2t17'],[1,8,'الرسم في Scratch',[],'s2t18'],[1,9,'لنتدرّب على لبنات القلم',[],'s2t19'],[1,10,'المشروع',[],'s2t110']]};
-const HARV2={'الصف الأول':{},'الصف الثالث':{}};
+const HARV2={'الصف الأول':{1:'s2g1u1',2:'s2g1u2'},'الصف الثالث':{1:'s2g3u1'}};
 const staffNow=()=>{ try{ const r=role(); return r==='owner'||r==='supervisor' }catch(e){ return false } };
 const GSLUG={'الصف الأول':'g1','الصف الثالث':'g3'}, SLUGG={g1:'الصف الأول',g3:'الصف الثالث'};
 const BASE='https://alyahmedi352-star.github.io/abeer/';
@@ -1888,7 +1888,7 @@ function hub(gs){
     <h1 style="margin-top:12px">دروس ${esc(g)} <span class="hb-semt">· ${SEM_NAME[sem]}</span></h1><p>اختر وحدتك، ثم ادخل إلى الدرس لتجد كل ما يخصّه في مكان واحد.</p></div>
    <div class="hb-units">${units.map(uu=>{const p=prog(uu);return `<button class="hb-u ${uu===u?'on':''}" onclick="S.hbUnit['${uk}']=${uu};render()" aria-pressed="${uu===u}"><span class="r"><span class="nb">${uu}</span><span><small>${UDEF[uu-1]}</small><b>${esc(unitTitle(g,uu,sem).replace(/^الوحدة\s+\S+\s*:?\s*/,'')||UDEF[uu-1])}</b></span></span><span class="hb-bar"><i style="width:${p.t?Math.round(p.d/p.t*100):0}%"></i></span><span class="pr">${p.t?`${p.t} ${p.t>2&&p.t<11?'دروس':'درسًا'} · زرت ${p.d}`:'الدروس قريبًا'}</span></button>`}).join('')}</div>
    <section class="hb-box"><div class="hb-bh"><div><small>${UDEF[u-1]}</small><h2>${esc(unitTitle(g,u,sem).replace(/^الوحدة\s+\S+\s*:?\s*/,'')||UDEF[u-1])}</h2></div><span style="flex:1"></span>
-     ${sem===1?`<a class="hb-act" href="#words/${gs}-${u}">📖 كلمات الوحدة</a>`:''}${hk?`<a class="hb-act gold" href="${BASE}hasad.html#${hk}">${ic('wheat',20)} حصاد الوحدة</a><a class="hb-act" href="${BASE}jamaiya.html#${hk}">${ic('team',20)} المسابقة الجماعية</a>`:''}</div>
+     ${sem===1?`<a class="hb-act" href="#words/${gs}-${u}">📖 كلمات الوحدة</a>`:''}${hk?`<a class="hb-act gold" href="${BASE}hasad.html#${hk}">${ic('wheat',20)} حصاد الوحدة</a>${sem===1?`<a class="hb-act" href="${BASE}jamaiya.html#${hk}">${ic('team',20)} المسابقة الجماعية</a>`:''}`:''}</div>
     ${window.unitMsgHtml?unitMsgHtml(gs+(sem===2?'s2':'')+'u'+u):''}
     ${ux}<div class="jr" aria-label="رحلة الوحدة">${UL.map((l,k)=>{const d=doneOf(l),sn=seenOf(l);return `${k?'<span class="jr-ln '+(d||sn?'on':'')+'"></span>':''}<a class="jr-st ${d?'dn':sn?'sn':''}" href="#d/${l.id}" title="${esc(l.name)}"><span>${d?'✓':l.u+'.'+l.n}</span><small>${esc(l.name)}</small></a>`}).join('')}${hk?`<span class="jr-ln ${LS2.get('abeer.hv.'+hk)?'on':''}"></span><a class="jr-st chest ${LS2.get('abeer.hv.'+hk)?'dn':''}" href="${BASE}hasad.html#${hk}" title="حصاد الوحدة"><span>🏆</span><small>كنز الحصاد</small></a>`:''}</div>
     <div class="hb-grid">${UL.map(l=>{const e=all[l.id]; const has=e.items.length||l.key; const tags=[]; if(pick(e.items,'lessons')||e.items.some(i=>firstLink(i))) tags.push('درس تفاعلي'); if(pick(e.items,'presentations')) tags.push('عرض'); const so=storyOf(e); if(so){tags.push(`<span class="st" role="button" tabindex="0" onclick="openStory(event,'${esc(so.url)}')">📖 قصة تفاعلية</span>`)} if(l.key) tags.push('واجب'); if(pick(e.items,'videos')) tags.push('فيديو');
