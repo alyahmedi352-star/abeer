@@ -1650,7 +1650,7 @@ function drawStats(head){
 }
 function extStats(st,vis,gids){
   const sch=Object.entries(st.ext_schools||{}).filter(x=>typeof x[1]==='number').sort((a,b)=>b[1]-a[1]);
-  const name=id=>{ const p=id.match(/^pres(\d)-(\d)-(\d)$/); if(p) return 'عرض ويب · الصف '+(p[1]==='1'?'الأول':'الثالث')+' · الدرس '+p[2]+'.'+p[3];
+  const name=id=>{ const p=id.match(/^pres(\d)-(\d)-(\d{1,2})$/); if(p) return 'عرض ويب · الصف '+(p[1]==='1'?'الأول':'الثالث')+' · الدرس '+p[2]+'.'+p[3];
     const m=id.match(/^lesson-(g\d)(s2)?-(\d)-(\d{1,2})$/); if(!m) return ''; const g=m[1]==='g1'?'الصف الأول':'الصف الثالث'; const l=hubLessons(g,m[2]?2:1).find(x=>x.id===id.slice(7)); return g+(m[2]?' · الفصل الثاني':'')+' · '+m[3]+'.'+m[4]+(l?' '+l.name:''); };
   const L=Object.keys(st).filter(name).map(id=>({n:name(id),v:sumG(st[id],['v'],'ext'),o:sumG(st[id],['o'],'ext'),all:gids.reduce((a,g)=>a+sumG(st[id],['v'],g),0)})).sort((a,b)=>b.v-a.v||b.all-a.all);
   return `<section class="block" id="extStats"><h2>👩‍🏫 معلمات من مدارس أخرى</h2><div class="kpis"><div class="kpi"><b>${sch.reduce((a,x)=>a+x[1],0)}</b>دخول لأول مرة</div><div class="kpi"><b>${vis.reduce((a,r)=>a+(r.ext||0),0)}</b>زيارة</div><div class="kpi"><b>${sch.filter(x=>x[0]!=='لم تُذكر المدرسة').length}</b>مدرسة</div></div>
