@@ -1,0 +1,54 @@
+/* واجهة الهاتف فقط (حتى 760px). لا تؤثر في الآيباد أو اللابتوب أو الحاسوب */
+html body .hero .wrap{padding-top:env(safe-area-inset-top,0px)}
+html body .topline{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 12px}
+html body .topline>span,html body .topline>i{display:none}
+html body .topline>button,html body .topline>a.portal-btn{flex:1 1 auto;margin:0;min-height:44px;padding:0 8px;font-size:.88rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+html body .hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+html body .hrow .logo-ring{width:134px!important;height:134px!important;margin:6px 4px!important;flex:none}
+html body .hrow .orbit{inset:-7px}html body .hrow .orbit.o2{inset:-12px}
+html body .hrow .htxt{flex:1 1 0;min-width:0;width:auto}
+html body .hrow h1.site-title{font-size:clamp(1.6rem,7.6vw,2.1rem)!important;line-height:1.25;white-space:nowrap}
+html body .hrow .site-sub{font-size:.95rem;line-height:1.55;margin:0}
+html body .hrow .motto{display:none}
+html body .hrow .type{min-height:26px;font-size:1rem;line-height:1.6;white-space:nowrap;overflow:hidden}
+html body .hrow .greet{line-height:1.5;margin-top:2px}html body .hrow .greet b{font-size:.98rem}
+html body .hrow .greet br,html body .hrow .greet #date,html body .hrow .greet .clock{display:none}
+html body .hrow .ctrls{width:100%;display:flex;justify-content:space-between;gap:6px;margin:0}
+html body .hrow .ctrls .cbtn,html body .hrow .ctrls .stars-pill{width:auto;flex:1 1 0;min-width:0;height:44px;padding:0;justify-content:center}
+html body .hero#top{padding:14px 0 44px}
+html body .gbar .wrap{gap:9px}
+html body .gbar .grades{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:2px}
+html body .gbar .grades button{flex:1 1 auto;padding:6px 7px;font-size:.92rem;white-space:nowrap;justify-content:center}
+html body .gbar .search{width:100%;flex:none}
+html body .hb-gr button,html body .sem-b{min-height:42px}
+/* لا يغطّي الشريط السفلي أي محتوى */
+html body.mb-on{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+html body.mb-on .owl{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html body.mb-on .owl{width:58px;height:64px}
+html body.mb-on .bubble{bottom:calc(146px + env(safe-area-inset-bottom,0px));max-width:min(270px,76vw)}
+html body.mb-on .up{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+html body.mb-on .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* شبكة الأقسام: كل الأيقونات والأسماء من أول شاشة */
+#mbGrid{margin:4px 0 18px}#mbGrid h2{font-size:1.25rem;margin:0 0 10px;color:var(--brand)}
+#mbGrid .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#mbGrid a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;min-height:104px;border-radius:18px;background:var(--paper);color:var(--text);text-decoration:none;text-align:center;font-weight:800;font-size:.86rem;line-height:1.4;box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 14%,transparent);position:relative}
+#mbGrid a:active{transform:scale(.96)}
+#mbGrid a:focus-visible,#mbNav a:focus-visible,#mbNav button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#mbGrid .si{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--sc,#4A2C8F);color:#fff;flex:none}
+#mbGrid .si svg{width:26px;height:26px;color:#fff}
+#mbGrid .n{position:absolute;top:6px;inset-inline-end:7px;background:var(--gold);color:#2A1C05;border-radius:99px;font-size:.74rem;line-height:1.55;padding:0 7px}
+html body.mb-home #view>.tiles,html body.mb-home #view>.hb-entry{display:none!important}
+/* الشريط السفلي */
+#mbNav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(100deg,var(--brand-3),var(--brand));padding:0 4px env(safe-area-inset-bottom,0px);box-shadow:0 -4px 18px rgba(0,0,0,.22)}
+#mbNav a,#mbNav button{font:inherit;font-weight:800;font-size:.78rem;line-height:1.3;color:#fff;background:none;border:0;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:64px;min-width:0;cursor:pointer}
+#mbNav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mbNav .on{color:var(--gold-2,#FFE6A6)}#mbNav .on svg{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 13px;width:51px;height:29px}
+body.mb-typing #mbNav,body.gated #mbNav,body.cls-mode #mbNav{display:none}
+/* شريط التثبيت */
+#mbIns{display:flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--gold);border-radius:18px;padding:9px 11px;margin:0 0 16px;color:var(--text)}
+#mbIns img{width:46px;height:46px;border-radius:12px;flex:none}#mbIns b{flex:1;font-size:.95rem;line-height:1.45;min-width:0}
+#mbIns .go{border:0;border-radius:12px;background:var(--gold);color:#2A1C05;font:inherit;font-weight:900;min-height:44px;padding:0 16px;cursor:pointer}
+#mbIns .x{border:0;background:none;color:var(--muted);font:inherit;font-size:1.1rem;width:36px;height:44px;margin-inline-end:-6px;cursor:pointer}
+/* أزرار البطاقات بمقاس مناسب للإصبع */
+html body .card .links a,html body .card .btn,html body .card button.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+html body .sidenav a.sn{min-height:46px}
