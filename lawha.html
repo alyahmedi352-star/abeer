@@ -133,7 +133,7 @@ textarea.in{min-height:140px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const OWNER='alyahmedi.352@gmail.com', SUP='muniraalharasi567@gmail.com';
+const OWNER='alyahmedi.352@gmail.com', SUP='muniraalharasi567@gmail.com'; const SUPS=["muniraalharasi567@gmail.com", "sooon1002003000@gmail.com"]; /* المشرفون جميعًا */
 const DEFAULT_CLASSES=[['أول/1','الصف الأول'],['أول/2','الصف الأول'],['أول/3','الصف الأول'],['أول/4','الصف الأول'],['أول/5','الصف الأول'],['ثالث/1','الصف الثالث'],['ثالث/2','الصف الثالث'],['ثالث/3','الصف الثالث'],['ثالث/4','الصف الثالث'],['ثالث/5','الصف الثالث']];
 let REASONS=[['مشاركة','🙋',1],['تعاون','🤝',1],['نظام','✅',1],['واجب','📝',1],['إبداع','💡',2],['قراءة','📖',1],['سلوك غير مناسب','⚠️',-1]];
 const ATT=[['p','حاضر'],['a','غائب'],['l','متأخر'],['e','مستأذن']];
@@ -156,7 +156,7 @@ let db,auth,unsub=[];
 if(window.firebase){
   firebase.initializeApp({apiKey:"AIzaSyAaHsbkUOcYi1cAI2A1UG46XS38sdoOdz0",authDomain:"abeer-platform-cf812.firebaseapp.com",projectId:"abeer-platform-cf812",storageBucket:"abeer-platform-cf812.firebasestorage.app",messagingSenderId:"941687915468",appId:"1:941687915468:web:90eb0930af29e5adf79369"});
   db=firebase.firestore(); auth=firebase.auth();
-  auth.onAuthStateChanged(u=>{ T.user=u; const e=u&&!u.isAnonymous?(u.email||'').toLowerCase():''; T.role=e===OWNER?'owner':e===SUP?'supervisor':''; $('#who').textContent=T.role?(T.role==='owner'?'أ. عبير':'المشرفة'):''; document.body.classList.toggle('ro',T.role!=='owner'); if(T.role) start(); else loginView(); });
+  auth.onAuthStateChanged(u=>{ T.user=u; const e=u&&!u.isAnonymous?(u.email||'').toLowerCase():''; T.role=e===OWNER?'owner':SUPS.includes(e)?'supervisor':''; $('#who').textContent=T.role?(T.role==='owner'?'أ. عبير':'المشرفة'):''; document.body.classList.toggle('ro',T.role!=='owner'); if(T.role) start(); else loginView(); });
 } else $('#app').innerHTML='<div class="panel">تعذّر الاتصال. تأكدي من الإنترنت.</div>';
 function loginView(){ unsub.forEach(u=>u());unsub=[];
   $('#app').innerHTML=`<div class="panel login"><h2>تسجيل الدخول</h2><p class="muted" style="margin:0">صفوفي: للأستاذة عبير والمشرفة فقط.</p>

@@ -181,7 +181,7 @@ const PL=JSON.parse(document.getElementById('plans').textContent);
 const FIELDS=[['outcomes','المخرجات التعليمية'],['levels','المستوى المعرفي',1],['strategies','الاستراتيجيات',1],['resources','المصادر التعليمية',1],['concepts','المفاهيم'],['warmup','التهيئة / التمهيد / التعلم القبلي'],['procedures','إجراءات سير الدرس / الأنشطة التدريسية'],['formative','التقويم التكويني'],['summative','التقويم الختامي'],['notes','ملاحظات ضمن خطة الدراسة الأسبوعية (يشاهدها الطالب وولي الأمر)']];
 const SECS={'الصف الأول':['أول/1','أول/2','أول/3','أول/4','أول/5'],'الصف الثالث':['ثالث/1','ثالث/2','ثالث/3','ثالث/4','ثالث/5']};
 const CFG={apiKey:"AIzaSyAaHsbkUOcYi1cAI2A1UG46XS38sdoOdz0",authDomain:"abeer-platform-cf812.firebaseapp.com",projectId:"abeer-platform-cf812",storageBucket:"abeer-platform-cf812.firebasestorage.app",messagingSenderId:"941687915468",appId:"1:941687915468:web:90eb0930af29e5adf79369"};
-const OWNER='alyahmedi.352@gmail.com', SUP='muniraalharasi567@gmail.com';
+const OWNER='alyahmedi.352@gmail.com', SUP='muniraalharasi567@gmail.com'; const SUPS=["muniraalharasi567@gmail.com", "sooon1002003000@gmail.com"]; /* المشرفون جميعًا */
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('tahdeer35.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tahdeer35.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('tahdeer35.'+k)}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2800)}
@@ -234,7 +234,7 @@ function startFB(){
  AUTH.onAuthStateChanged(u=>{
   loadMedia();
   const em=u&&!u.isAnonymous?(u.email||'').toLowerCase():'';
-  UID=u?u.uid:''; ROLE=em===OWNER?'owner':em===SUP?'sup':em?'other':'local';
+  UID=u?u.uid:''; ROLE=em===OWNER?'owner':SUPS.includes(em)?'sup':em?'other':'local';
   banner();
   if(!staff()){show();return}
   DB.collection('tahdeer').onSnapshot(sn=>{REM={};sn.forEach(d=>REM[d.id]=d.data());synced=true;if(isOwner()&&!migrated)migrate();refresh()},e=>{console.warn(e);toast('تعذّرت المزامنة — تأكّدي من نشر قواعد Firestore')});
