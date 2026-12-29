@@ -1356,11 +1356,11 @@ function goAfter(){ const h=location.hash.slice(1), m=h.match(/^(?:d\/|words\/)?
 const GO=(()=>{ try{ const g=new URLSearchParams(location.search).get('go')||''; return /^pres[\w-]+\.html$/.test(g)?g:'' }catch(e){ return '' } })();
 const dayNow=()=>new Date().toISOString().slice(0,10);
 let went=false;
-function goPres(){ if(!GO||went) return; went=true; lsS('abeer.in',dayNow()); const w=track('v',GO.replace(/\.html$/,''));
+function goPres(){ if(!GO||went) return; went=true; if(!(window.gLock&&gLock())) lsS('abeer.in',dayNow()); const w=track('v',GO.replace(/\.html$/,''));
   Promise.race([Promise.resolve(w),new Promise(r=>setTimeout(r,1200))]).then(()=>location.replace(GO+'?in=1')); }
 if(GO) setTimeout(()=>{ if(!went&&!S.lockReady&&semOpen(2)) goPres() },9000);
 let lastL='';
-function afterRender(){ if(!S.authReady||!S.lockReady||needGate()) return; { const L=window.gLock&&gLock(), my=L?(/الثالث/.test(L)?'g3':'g1'):null; lsS('abeer.g',my); const pg=GO.match(/^pres([13])-/); if(my&&pg&&!went&&'g'+pg[1]!==my){ went=true; history.replaceState(null,'',location.pathname+location.hash); toast('هذا المحتوى ليس لصفك 🌟') } } lsS('abeer.in',semOpen(2)?dayNow():null); if(S._needVisit){ S._needVisit=0; visit(); } if(GO&&!went){ if(semOpen(2)){ goPres(); return; } went=true; history.replaceState(null,'',location.pathname+location.hash); toast(semShut(2)); }
+function afterRender(){ if(!S.authReady||!S.lockReady||needGate()) return; { const L=window.gLock&&gLock(), my=L?(/الثالث/.test(L)?'g3':'g1'):null; lsS('abeer.g',my); const pg=GO.match(/^pres([13])-/); if(my&&pg&&!went&&'g'+pg[1]!==my){ went=true; history.replaceState(null,'',location.pathname+location.hash); toast('هذا المحتوى ليس لصفك 🌟') } } { const L=!!(window.gLock&&gLock()); lsS('abeer.in',semOpen(2)&&!L?dayNow():null); lsS('abeer.st',role()!=='viewer'?'1':null); } if(S._needVisit){ S._needVisit=0; visit(); } if(GO&&!went){ if(semOpen(2)){ goPres(); return; } went=true; history.replaceState(null,'',location.pathname+location.hash); toast(semShut(2)); }
   const h=location.hash.slice(1); if(h===lastL) return; lastL=h; if(/^d\/g\ds?2?-\d-\d{1,2}$/.test(h)) track('v','lesson-'+h.slice(2)); }
 document.addEventListener('click',e=>{ const a=e.target.closest('.ls-start[href],.ls-t[href]'); const h=location.hash.slice(1); if(a&&h.startsWith('d/')&&!a.classList.contains('ls-ans')) track('o','lesson-'+h.slice(2)); },true);
 window.canShareLesson=()=>role()!=='viewer'||!(S.member&&/^g\d$/.test(S.member.gid||''));
@@ -3521,6 +3521,9 @@ body.gated #hwTk{display:none}
       if(!REAL.includes(i.grade)&&(i.links||[]).length){ const k=i.links.map((u,n)=>n).filter(n=>{ const x=linkOf(i.links[n]); return !x||((!my||x.g===my)&&(!x.sem||semOpen(x.sem))) });
         if(!k.length) return a; if(k.length<i.links.length) i={...i,links:k.map(n=>i.links[n]),linkLabels:i.linkLabels?k.map(n=>i.linkLabels[n]):i.linkLabels}; }
       a.push(i); return a; },[]); };
+  /* عروض الويب: الطالب يفتح عرض صفه من المنصة مباشرة، وأي رابط مباشر يمرّ بفحص الصف أولًا */
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href]'); if(!a||a.hasAttribute('download')||!gLock()||!semOpen(2)) return;
+    try{ const u=new URL(a.href); if(u.origin===location.origin&&/\/pres[13]-[\d-]+\.html$/.test(u.pathname)&&!u.searchParams.has('in')){ u.searchParams.set('in','1'); a.href=u.href } }catch(x){} },true);
   const _oi=window.openItem;
   window.openItem=function(id){ const L=gLock(); if(L){ const i=(S.items||[]).find(x=>x.id===id); if(i&&REAL.includes(i.grade)&&i.grade!==L){ try{toast('هذا المحتوى ليس لصفك 🌟')}catch(e){} return; } } return _oi.apply(this,arguments); };
 })();
