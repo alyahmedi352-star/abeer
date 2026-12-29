@@ -86,17 +86,20 @@ let S=null,timerH=null;
 const SEM_SWITCH=Date.parse('2027-01-31T00:00:00+04:00'); window.hwStaff=false;
 const semOfK=k=>/^s2/.test(k)?2:1, semOpen=k=>window.hwStaff||semOfK(k)===(Date.now()>=SEM_SWITCH?2:1);
 window.onStaff=()=>{ if(!S&&!document.querySelector('.hud')) route(); };
+let MYG=''; try{ MYG=localStorage.getItem('abeer.g')||'' }catch(e){} /* صف الطالب كما دخل به المنصة */
+const gOpen=k=>window.hwStaff||!MYG||(k.match(/g\d/)||[])[0]===MYG;
 function home(){ clearInterval(timerH);
   $('#app').innerHTML=`<h1>اختر حصاد وحدتك 🌾</h1><p style="margin:0" class="noprint">مراجعة شاملة لدروس الوحدة كلها: 15 سؤالًا مختلفًا في كل مرة، أجب بسرعة لتجمع نقاطًا أكثر، وفي النهاية تحصل على شهادة باسمك.</p>
-  <div class="units">${Object.entries(DATA).filter(([k])=>semOpen(k)).map(([k,u])=>`<button class="ucard" onclick="location.hash='${k}'"><span class="e">${ic(k)}</span><b>${u.grade}</b><small>${u.unit}</small></button>`).join('')}</div>`; }
+  <div class="units">${Object.entries(DATA).filter(([k])=>semOpen(k)&&gOpen(k)).map(([k,u])=>`<button class="ucard" onclick="location.hash='${k}'"><span class="e">${ic(k)}</span><b>${u.grade}</b><small>${u.unit}</small></button>`).join('')}</div>`; }
 function intro(key){ const u=DATA[key]; clearInterval(timerH);
+  if(!gOpen(key)){ $('#app').innerHTML=`<h1>🔒 هذا المحتوى ليس لصفك</h1><div class="acts"><button class="btn gold" onclick="location.hash=''">حصاد صفي</button></div>`; return }
   if(!semOpen(key)){ $('#app').innerHTML=`<span class="badge">${u.grade}</span><h1>🔒 ${semOfK(key)===2?'يُفتح هذا الحصاد يوم 31 يناير 2027':'حصاد الفصل الدراسي الأول مغلق'}</h1><div class="acts"><button class="btn gold" onclick="location.hash=''">الحصاد المتاح</button></div>`; return }
   $('#app').innerHTML=`<span class="badge">${u.grade} · حصاد الوحدة</span><h1>${u.unit}</h1>
   <div class="stats"><div class="stat"><b>${Math.min(15,u.qs.length)}</b>سؤالًا</div><div class="stat"><b>${u.time} ث</b>لكل سؤال</div><div class="stat"><b>${Math.min(15,u.qs.length)*100}</b>أعلى نقاط</div></div>
   <ul class="rules"><li>⏱ كل سؤال يبدأ بـ <b>100 نقطة</b>، وتقلّ كلما تأخّرت (ولا تقل عن 20 للإجابة الصحيحة).</li><li>📖 بعد كل إجابة يظهر <b>الشرح</b> لتتعلّم أكثر.</li>${u.speak?'<li>🔊 اضغط زر الصوت لتسمع السؤال.</li>':''}<li>🏅 في النهاية اكتب اسمك لتحصل على <b>شهادة إنجاز</b>.</li></ul>
   <div class="acts"><button class="btn gold" onclick="start('${key}')">ابدأ التحدي ⏱</button><button class="btn ghost" onclick="location.hash=''">مسابقة أخرى</button></div>`; }
 function start(){ S&&(S._sent=0); return start0.apply(this,arguments) }
-function start0(key){ if(!semOpen(key)) return intro(key); const u=DATA[key]; S={key,u,qs:shuffle(u.qs).slice(0,15).map(q=>({q:q[0],o:shuffle(q[1]),e:q[2],im:q[3]})),i:0,score:0,right:0}; ask(); }
+function start0(key){ if(!gOpen(key)||!semOpen(key)) return intro(key); const u=DATA[key]; S={key,u,qs:shuffle(u.qs).slice(0,15).map(q=>({q:q[0],o:shuffle(q[1]),e:q[2],im:q[3]})),i:0,score:0,right:0}; ask(); }
 function ask(){ const {u,qs,i}=S, q=qs[i]; S.left=u.time; S.locked=false;
   $('#app').innerHTML=`<div class="hud"><span class="pill">السؤال ${i+1} من ${qs.length}</span><span class="pill">⭐ ${S.score}</span><span class="sp"></span>${u.speak?'<button class="say" onclick="readQ()">🔊 اسمع</button>':''}<div class="timer"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="tf" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><span id="tn">${u.time}</span></div></div>
   <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
@@ -151,7 +154,7 @@ addEventListener('hashchange',route); route();
   firebase.initializeApp({apiKey:"AIzaSyAaHsbkUOcYi1cAI2A1UG46XS38sdoOdz0",authDomain:"abeer-platform-cf812.firebaseapp.com",projectId:"abeer-platform-cf812",storageBucket:"abeer-platform-cf812.firebasestorage.app",messagingSenderId:"941687915468",appId:"1:941687915468:web:90eb0930af29e5adf79369"});
   const db=firebase.firestore(), au=firebase.auth(); let U=null, M=null;
   const ready=new Promise(res=>{ au.onAuthStateChanged(async u=>{ if(!u){ try{await au.signInAnonymously()}catch(e){res()} return }
-    U=u; if(!u.isAnonymous){ window.hwStaff=true; try{onStaff()}catch(e){} } try{ const d=await db.doc('members/'+u.uid).get(); M=d.exists?d.data():null }catch(e){} res(); }); });
+    U=u; if(!u.isAnonymous){ window.hwStaff=true; try{onStaff()}catch(e){} } try{ const d=await db.doc('members/'+u.uid).get(); M=d.exists?d.data():null; if(M){ MYG=/^g[13]$/.test(M.gid||'')?M.gid:''; try{ MYG?localStorage.setItem('abeer.g',MYG):localStorage.removeItem('abeer.g') }catch(e){} } if(!S) route(); }catch(e){} res(); }); });
   window.saveResult=async function(r){
     await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]); if(!U) return 'no-auth';
     const staff=!U.isAnonymous;

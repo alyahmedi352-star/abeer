@@ -1283,7 +1283,7 @@ const IDB={ db:null, open(){ return this.db||(this.db=new Promise((res,rej)=>{ t
   async get(k){ try{ const d=await this.open(); return await new Promise(res=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null) }) }catch(e){ return null } },
   async set(k,v){ try{ const d=await this.open(); d.transaction('kv','readwrite').objectStore('kv').put(v,k) }catch(e){} } };
 let pubSubs=[], verTimer=null, liveFirst={};
-function applyBundle(b){ S.denied=false; S._itemsEmpty=!b.items.length; S.items=(b.items.length?b.items:(seed.items||[])).filter(semSeen); S.sections=b.sections||[]; rebuildSections(); S.pubPosts=b.posts||[]; mergePosts(); if(b.fb!==undefined&&b.fb!==null) S.fb=b.fb; S.units=b.units||{}; rerender(); }
+function applyBundle(b){ S.denied=false; S._itemsEmpty=!b.items.length; S.items=(b.items.length?b.items:(seed.items||[])).filter(semSeen); if(window.gOnly) S.items=gOnly(S.items); S.sections=b.sections||[]; rebuildSections(); S.pubPosts=b.posts||[]; mergePosts(); if(b.fb!==undefined&&b.fb!==null) S.fb=b.fb; S.units=b.units||{}; rerender(); }
 function bumpVer(){ if(!S.owner) return; clearTimeout(verTimer); verTimer=setTimeout(()=>{ fdb.doc('config/ver').set({v:Date.now()}).catch(()=>{}) },2500); }
 const denied=e=>{ if(e&&e.code==='permission-denied'&&S.locked&&role()==='viewer'){ S.member=null; S.denied=true; render(); } };
 async function cachedPublic(){
@@ -1360,7 +1360,7 @@ function goPres(){ if(!GO||went) return; went=true; lsS('abeer.in',dayNow()); co
   Promise.race([Promise.resolve(w),new Promise(r=>setTimeout(r,1200))]).then(()=>location.replace(GO+'?in=1')); }
 if(GO) setTimeout(()=>{ if(!went&&!S.lockReady&&semOpen(2)) goPres() },9000);
 let lastL='';
-function afterRender(){ if(!S.authReady||!S.lockReady||needGate()) return; lsS('abeer.in',semOpen(2)?dayNow():null); if(S._needVisit){ S._needVisit=0; visit(); } if(GO&&!went){ if(semOpen(2)){ goPres(); return; } went=true; history.replaceState(null,'',location.pathname+location.hash); toast(semShut(2)); }
+function afterRender(){ if(!S.authReady||!S.lockReady||needGate()) return; { const L=window.gLock&&gLock(), my=L?(/الثالث/.test(L)?'g3':'g1'):null; lsS('abeer.g',my); const pg=GO.match(/^pres([13])-/); if(my&&pg&&!went&&'g'+pg[1]!==my){ went=true; history.replaceState(null,'',location.pathname+location.hash); toast('هذا المحتوى ليس لصفك 🌟') } } lsS('abeer.in',semOpen(2)?dayNow():null); if(S._needVisit){ S._needVisit=0; visit(); } if(GO&&!went){ if(semOpen(2)){ goPres(); return; } went=true; history.replaceState(null,'',location.pathname+location.hash); toast(semShut(2)); }
   const h=location.hash.slice(1); if(h===lastL) return; lastL=h; if(/^d\/g\ds?2?-\d-\d{1,2}$/.test(h)) track('v','lesson-'+h.slice(2)); }
 document.addEventListener('click',e=>{ const a=e.target.closest('.ls-start[href],.ls-t[href]'); const h=location.hash.slice(1); if(a&&h.startsWith('d/')&&!a.classList.contains('ls-ans')) track('o','lesson-'+h.slice(2)); },true);
 window.canShareLesson=()=>role()!=='viewer'||!(S.member&&/^g\d$/.test(S.member.gid||''));
@@ -1882,7 +1882,7 @@ function hub(gs){
   const ux=sem===2?(UL.length?'':`<div class="hb-soon"><span class="i">📚</span><div><b>دروس وحدة «${esc(unitTitle(g,u,sem))}» تُضاف قريبًا</b><small>${staffNow()?'تظهر الدروس هنا عند اعتمادها، ويمكنك الآن إضافة بطاقات الفصل الثاني من الأقسام باختيار «الفصل الثاني» في نموذج الإضافة.':'ترقّب دروس الفصل الدراسي الثاني ✨'}</small></div></div>`):'';
   $('#view').innerHTML=`<div class="hb">
    <div class="hb-head"><nav class="hb-gr" aria-label="الصف">${Object.keys(SLUGG).map(k=>`<a href="#${k}" class="${k===gs?'on':''}">${SLUGG[k]}</a>`).join('')}</nav>
-    <nav class="hb-gr hb-sem" aria-label="الفصل الدراسي">${[1,2].map(n=>`<button type="button" class="${n===sem?'on':''}" aria-pressed="${n===sem}" onclick="setSem(${n})">${SEM_NAME[n]}</button>`).join('')}</nav>
+    <nav class="hb-gr hb-sem" aria-label="الفصل الدراسي">${[1,2].map(n=>`<button type="button" class="${n===sem?'on':''}" aria-pressed="${n===sem}" onclick="setSem(${n})">${semOpen(n)?'':'🔒 '}${SEM_NAME[n]}</button>`).join('')}</nav>
     <h1 style="margin-top:12px">دروس ${esc(g)} <span class="hb-semt">· ${SEM_NAME[sem]}</span></h1><p>اختر وحدتك، ثم ادخل إلى الدرس لتجد كل ما يخصّه في مكان واحد.</p></div>
    <div class="hb-units">${units.map(uu=>{const p=prog(uu);return `<button class="hb-u ${uu===u?'on':''}" onclick="S.hbUnit['${uk}']=${uu};render()" aria-pressed="${uu===u}"><span class="r"><span class="nb">${uu}</span><span><small>${UDEF[uu-1]}</small><b>${esc(unitTitle(g,uu,sem).replace(/^الوحدة\s+\S+\s*:?\s*/,'')||UDEF[uu-1])}</b></span></span><span class="hb-bar"><i style="width:${p.t?Math.round(p.d/p.t*100):0}%"></i></span><span class="pr">${p.t?`${p.t} ${p.t>2&&p.t<11?'دروس':'درسًا'} · زرت ${p.d}`:'الدروس قريبًا'}</span></button>`}).join('')}</div>
    <section class="hb-box"><div class="hb-bh"><div><small>${UDEF[u-1]}</small><h2>${esc(unitTitle(g,u,sem).replace(/^الوحدة\s+\S+\s*:?\s*/,'')||UDEF[u-1])}</h2></div><span style="flex:1"></span>
@@ -2891,21 +2891,24 @@ body.sec-ws #view .card .links a{display:inline-block!important;width:auto!impor
   }
   function view(){
     const v=document.getElementById('view'); if(!v) return;
+    const L=window.gLock&&gLock(), GR=L?BM.grades.filter(g=>g===L):BM.grades;
+    if(L) S._bmg='all';
+    const so=x=>!window.semOpen||semOpen(x.s); if(BM.occ[S._bmo]&&!so(BM.occ[S._bmo])){ const k=BM.occ.findIndex(so); if(k>=0) S._bmo=k }
     const orig=v.innerHTML, o=BM.occ[S._bmo]||BM.occ[0];
     const its=S.items.filter(i=>i.section===CR&&(i.unit||'').trim()===o.k);
     const pod=g=>{const w=r=>its.find(i=>i.grade===g&&+i.rank===r);
       return `<div class="pd"><h3>🏅 الفائزون — ${g}</h3><div class="sb">${E(o.task)} · ${E(BM.prog[o.s][g])}</div><div class="stg">${winner(w(2),2,g,o)}${winner(w(1),1,g,o)}${winner(w(3),3,g,o)}</div></div>`};
-    const gal=its.filter(i=>!isWin(i)&&(S._bmg==='all'||i.grade===S._bmg));
+    const gal=its.filter(i=>!isWin(i)&&(S._bmg==='all'||i.grade===S._bmg)&&(!L||!BM.grades.includes(i.grade)||i.grade===L));
     const d=daysLeft(o);
     v.innerHTML=`<nav class="crumb"><a href="#home">الرئيسية</a><span>/</span><span>بصمات مبدعة</span></nav>
     <div class="bmv">
       <section class="bn"><span class="sp" style="top:16px;left:30px">✦</span><span class="sp" style="top:60px;left:120px;animation-delay:1s">✦</span><span class="sp" style="bottom:22px;left:60px;animation-delay:2s">✦</span>
         <div class="bh"><div class="ico">🏆</div><div><h1>بصمات مبدعة</h1><p>إبداعات الطلبة بمهارات تقنية المعلومات في مناسباتنا · والأعمال الفائزة</p></div></div></section>
-      <div class="occ">${BM.occ.map((x,k)=>`<button type="button" class="${k===S._bmo?'on':''}" onclick="S._bmo=${k};render()">${E(x.n)}<small>${x.s===1?'الفصل الأول':'الفصل الثاني'}</small></button>`).join('')}</div>
-      <div class="oh"><h2>${E(o.h)}</h2><span class="bd">${d!==null&&d>=0?`⏳ المشاركة مفتوحة حتى ${E(o.endT||o.end)}`:'الصف الأول · الصف الثالث'}</span></div>
-      <span class="pg">💻 ${o.s===1?'الفصل الأول':'الفصل الثاني'}: ${BM.grades.map(g=>`<b>${E(BM.prog[o.s][g])}</b> لل${g.slice(2)}`).join(' · ')}</span>
-      <div class="pds">${BM.grades.map(pod).join('')}</div>
-      <div class="gh"><h3>✨ معرض المشاركات</h3><div class="fil">${[['all','الكل'],...BM.grades.map(g=>[g,g])].map(([k,t])=>`<button type="button" class="${S._bmg===k?'on':''}" onclick="S._bmg='${k}';render()">${t}</button>`).join('')}</div></div>
+      <div class="occ">${BM.occ.map((x,k)=>!so(x)?'':`<button type="button" class="${k===S._bmo?'on':''}" onclick="S._bmo=${k};render()">${E(x.n)}<small>${x.s===1?'الفصل الأول':'الفصل الثاني'}</small></button>`).join('')}</div>
+      <div class="oh"><h2>${E(o.h)}</h2><span class="bd">${d!==null&&d>=0?`⏳ المشاركة مفتوحة حتى ${E(o.endT||o.end)}`:GR.join(' · ')}</span></div>
+      <span class="pg">💻 ${o.s===1?'الفصل الأول':'الفصل الثاني'}: ${GR.map(g=>`<b>${E(BM.prog[o.s][g])}</b> لل${g.slice(2)}`).join(' · ')}</span>
+      <div class="pds">${GR.map(pod).join('')}</div>
+      <div class="gh"><h3>✨ معرض المشاركات</h3><div class="fil">${L?'':[['all','الكل'],...BM.grades.map(g=>[g,g])].map(([k,t])=>`<button type="button" class="${S._bmg===k?'on':''}" onclick="S._bmg='${k}';render()">${t}</button>`).join('')}</div></div>
       ${gal.length?`<div class="gl">${gal.map(i=>`<button type="button" class="gc" onclick="openItem('${E(i.id)}')"><div class="th">${i.coverData?`<img src="${i.coverData}" alt="عمل ${E(i.title)}" loading="lazy">`:''}</div><div class="cb"><b>${E(i.title)}</b><small>${E(i.grade||'')}</small><br><span class="tl">${E(i.prog||BM.prog[o.s][i.grade]||'')}</span></div></button>`).join('')}</div>`
         :`<div class="emp">${d!==null&&d>=0?'شاركوا بأعمالكم 🌟 ستظهر المشاركات هنا قريبًا':'لا توجد مشاركات معروضة لهذه المناسبة بعد'}</div>`}
       ${(typeof canEditFiles==='function'&&canEditFiles())?`<details class="mg"><summary>⚙️ إدارة بطاقات القسم (للمعلمة)</summary>${orig}</details>`:''}
@@ -3500,6 +3503,24 @@ body.gated #hwTk{display:none}
     if(L){ const el=document.getElementById('grades'); if(el) el.querySelectorAll('.gr').forEach(b=>{ if(b.dataset.g!==L) b.remove(); else b.setAttribute('aria-pressed','true'); }); } };
   const _r=window.render;
   window.render=function(){ const L=gLock(); if(L&&S.grade!==L){ S.grade=L; S.unit=0; } return _r.apply(this,arguments); };
+  /* إخفاء روابط الصف الآخر من القائمة الجانبية والرئيسية وشريط الصفوف */
+  document.head.insertAdjacentHTML('beforeend','<style>'+[['g1','g3','الصف الثالث'],['g3','g1','الصف الأول']].map(([m,o,n])=>['a[href="#'+o+'"]','a[href^="#d/'+o+'"]','a[href^="#words/'+o+'"]','.gr[data-g="'+n+'"]','.gr[data-g="all"]'].map(s=>'body.only-'+m+' '+s).join(',')+'{display:none!important}').join('')+'</style>');
+  const _r2=window.render;
+  window.render=function(){ const L=gLock(); document.body.classList.toggle('only-g1',L==='الصف الأول'); document.body.classList.toggle('only-g3',L==='الصف الثالث'); return _r2.apply(this,arguments); };
+  /* رابط درس أو كلمات للصف الآخر: نعيد الطالب إلى دروس صفه */
+  const _hr=window.hubRoute;
+  window.hubRoute=function(v){ const L=gLock(), m=L&&String(v).match(/^(?:d\/|words\/)?(g\d)/);
+    if(m){ const my=/الثالث/.test(L)?'g3':'g1'; if(m[1]!==my){ try{toast('هذا المحتوى ليس لصفك 🌟')}catch(e){} v=my; history.replaceState(null,'','#'+my); } }
+    return _hr(v); };
+  /* البطاقات: صف الطالب فقط، والبطاقة العامة التي تجمع روابط للصفين تبقى فيها روابط صفه والفصل المفتوح */
+  const linkOf=u=>{ u=String(u); let m=u.match(/#(s2)?(?:g([13])u\d|([lt])\d{2,3}$)/); if(m) return {g:m[2]?'g'+m[2]:m[3]==='t'?'g3':'g1',sem:m[1]?2:1};
+    m=u.match(/#(?:d\/|words\/)?g([13])(?:$|-|s2)/)||u.match(/\/pres([13])-\d/); if(m) return {g:'g'+m[1]};
+    m=u.match(/\/story([23])\.html/); return m?{g:m[1]==='2'?'g1':'g3'}:null; };
+  window.gOnly=function(items){ const L=gLock(), my=L?(/الثالث/.test(L)?'g3':'g1'):null;
+    return items.reduce((a,i)=>{ if(L&&REAL.includes(i.grade)&&i.grade!==L) return a;
+      if(!REAL.includes(i.grade)&&(i.links||[]).length){ const k=i.links.map((u,n)=>n).filter(n=>{ const x=linkOf(i.links[n]); return !x||((!my||x.g===my)&&(!x.sem||semOpen(x.sem))) });
+        if(!k.length) return a; if(k.length<i.links.length) i={...i,links:k.map(n=>i.links[n]),linkLabels:i.linkLabels?k.map(n=>i.linkLabels[n]):i.linkLabels}; }
+      a.push(i); return a; },[]); };
   const _oi=window.openItem;
   window.openItem=function(id){ const L=gLock(); if(L){ const i=(S.items||[]).find(x=>x.id===id); if(i&&REAL.includes(i.grade)&&i.grade!==L){ try{toast('هذا المحتوى ليس لصفك 🌟')}catch(e){} return; } } return _oi.apply(this,arguments); };
 })();

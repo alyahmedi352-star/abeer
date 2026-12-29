@@ -200,15 +200,18 @@ function mixQs(qs,n){ if(!qs[0].k) return shuffle(qs).slice(0,n); const by={}; s
 const SEM_SWITCH=Date.parse('2027-01-31T00:00:00+04:00'); window.hwStaff=false;
 const semOfK=k=>/^s2/.test(k)?2:1, semOpen=k=>window.hwStaff||semOfK(k)===(Date.now()>=SEM_SWITCH?2:1);
 const gradeOfK=k=>k.match(/g\d/)[0]; let PICK=location.hash.slice(1) in BANK?location.hash.slice(1):'';
-const unitsNow=()=>Object.entries(BANK).filter(([k])=>PICK?gradeOfK(k)===gradeOfK(PICK)&&semOfK(k)===semOfK(PICK):semOpen(k));
+let MYG=''; try{ MYG=localStorage.getItem('abeer.g')||'' }catch(e){} /* صف الطالب كما دخل به المنصة */
+const gOpen=k=>window.hwStaff||!MYG||gradeOfK(k)===MYG;
+const unitsNow=()=>Object.entries(BANK).filter(([k])=>PICK?gradeOfK(k)===gradeOfK(PICK)&&semOfK(k)===semOfK(PICK):semOpen(k)&&gOpen(k));
 window.onStaff=()=>{ if(!G||document.querySelector('.setup')) setup(); };
 function lockedHtml(){ return `<div class="setup"><span class="badge">${esc(BANK[PICK].g)}</span><h1>🔒 ${semOfK(PICK)===2?'تُفتح هذه المسابقة يوم 31 يناير 2027':'مسابقات الفصل الدراسي الأول مغلقة'}</h1></div>`; }
 
 /* ---------- N teams ---------- */
 cfg.count=2; cfg.names=['فريق النجوم','فريق الأقمار','فريق الشموس','فريق قوس قزح']; cfg.icons=['⭐','🌙','☀️','🌈'];
 function setup(){ clearInterval(tH);
+  if(PICK&&!gOpen(PICK)){ $('#app').innerHTML='<div class="setup"><h1>🔒 هذا المحتوى ليس لصفك</h1></div>'; return }
   if(PICK&&!semOpen(PICK)){ $('#app').innerHTML=lockedHtml(); return }
-  if(!semOpen(cfg.unit)) cfg.unit=(unitsNow()[0]||[cfg.unit])[0];
+  if(!semOpen(cfg.unit)||!gOpen(cfg.unit)) cfg.unit=(unitsNow()[0]||[cfg.unit])[0];
   $('#app').innerHTML=`<div class="setup"><h1>🏆 إعداد المسابقة الجماعية</h1><p style="margin:0" class="muted">فرق تتنافس على شاشة الصف. الفريق الأسرع يرفع يده، فتضغط الأستاذة اسمه ثم إجابته.</p>
   <label>الوحدة</label><div class="chips">${unitsNow().map(([k,u])=>`<button class="chip ${cfg.unit===k?'on':''}" onclick="keep();cfg.unit='${k}';setup()">${esc(u.g)} · ${esc(u.u)} (${u.qs.length})</button>`).join('')}</div>
   <label>عدد الفرق</label><div class="chips">${[2,3,4].map(n=>`<button class="chip ${cfg.count===n?'on':''}" onclick="keep();cfg.count=${n};setup()">${n} فرق</button>`).join('')}</div>

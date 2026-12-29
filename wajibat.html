@@ -110,20 +110,22 @@ let S=null;
 /* موعد التبديل بين الفصلين (مثل index.html): قبله تُفتح واجبات الفصل الأول فقط، ومنه واجبات الفصل الثاني فقط. المعلمة والمشرفون يرون الكل. */
 const SEM_SWITCH=Date.parse('2027-01-31T00:00:00+04:00');
 const semOfK=k=>/^s2/.test(k)?2:1, semOpen=k=>window.hwStaff||semOfK(k)===(Date.now()>=SEM_SWITCH?2:1);
-function home(){ const g={};Object.entries(DATA).filter(([k])=>semOpen(k)).forEach(([k,l])=>{const key=l.g+' — '+l.u;(g[key]=g[key]||[]).push([k,l])});
-  $('#app').innerHTML=`<span class="badge">الصف الأول والصف الثالث</span><h1>اختر واجبك</h1><p style="margin:0">أجب عن الأسئلة، وفي النهاية اكتب اسمك لتحصل على شهادة إتمام الواجب 🏅</p>`+
+let MYG=''; try{ MYG=localStorage.getItem('abeer.g')||'' }catch(e){} /* صف الطالب كما دخل به المنصة */
+const gOpen=k=>window.hwStaff||!MYG||(/^(?:s2)?t/.test(k)?'g3':'g1')===MYG;
+function home(){ const g={};Object.entries(DATA).filter(([k])=>semOpen(k)&&gOpen(k)).forEach(([k,l])=>{const key=l.g+' — '+l.u;(g[key]=g[key]||[]).push([k,l])});
+  $('#app').innerHTML=`<span class="badge">${window.hwStaff||!MYG?'الصف الأول والصف الثالث':MYG==='g3'?'الصف الثالث':'الصف الأول'}</span><h1>اختر واجبك</h1><p style="margin:0">أجب عن الأسئلة، وفي النهاية اكتب اسمك لتحصل على شهادة إتمام الواجب 🏅</p>`+
   Object.entries(g).map(([u,ls])=>`<h3 style="margin:18px 0 8px;font-weight:900">${esc(u)}</h3><div class="units">${ls.map(([k,l])=>`<button class="ucard" onclick="location.hash='${k}'"><span class="e">${icL(l)}</span><b>${esc(l.t.split(': ')[1]||l.t)}</b><small>${esc(l.t.split(':')[0])} · ${l.qs.length} أسئلة</small></button>`).join('')}</div>`).join(''); }
 window.hwLimit=+(localStorage.getItem('abeer.hwlimit')||0); window.hwStaff=false;
 const attUsed=k=>+(localStorage.getItem('abeer.att.'+k)||0);
 const attLeft=k=>window.hwStaff||!window.hwLimit?Infinity:Math.max(0,window.hwLimit-attUsed(k));
-window.onHwLimit=function(){ const k=location.hash.slice(1); if(!DATA[k]){ if(window.hwStaff) home(); return } if(DATA[k]&&(!S||S.k!==k)&&document.getElementById('attInfo')) intro(k); };
-function intro(k){ const l=DATA[k]; if(!semOpen(k)){ $('#app').innerHTML=`<span class="badge">${esc(l.u)} · ${esc(l.g)}</span><h1>🔒 ${semOfK(k)===2?'يُفتح هذا الواجب يوم 31 يناير 2027':'واجبات الفصل الدراسي الأول مغلقة'}</h1><div class="acts" id="attInfo"><button class="btn gold" onclick="location.hash=''">الواجبات المتاحة</button></div>`; return } const left=attLeft(k), lim=window.hwLimit, used=attUsed(k);
+window.onHwLimit=function(){ const k=location.hash.slice(1); if(!DATA[k]){ home(); return } if(DATA[k]&&(!S||S.k!==k)&&document.getElementById('attInfo')) intro(k); };
+function intro(k){ const l=DATA[k]; if(!gOpen(k)){ $('#app').innerHTML=`<h1>🔒 هذا المحتوى ليس لصفك</h1><div class="acts" id="attInfo"><button class="btn gold" onclick="location.hash=''">واجبات صفي</button></div>`; return } if(!semOpen(k)){ $('#app').innerHTML=`<span class="badge">${esc(l.u)} · ${esc(l.g)}</span><h1>🔒 ${semOfK(k)===2?'يُفتح هذا الواجب يوم 31 يناير 2027':'واجبات الفصل الدراسي الأول مغلقة'}</h1><div class="acts" id="attInfo"><button class="btn gold" onclick="location.hash=''">الواجبات المتاحة</button></div>`; return } const left=attLeft(k), lim=window.hwLimit, used=attUsed(k);
   $('#app').innerHTML=`<span class="badge">${esc(l.u)} · ${esc(l.g)}</span><h1>واجب ${esc(l.t)}</h1>
   <div class="stats"><div class="stat"><b>${l.qs.length}</b>أسئلة</div><div class="stat"><b>✏️</b>أسئلة تفاعلية</div><div class="stat"><b>🏅</b>شهادة</div></div>
   <ul class="rules"><li>اقرأ السؤال جيدًا.</li><li>اختر إجابتك ثم اضغط <b>تحقّق</b>.</li><li>بعد كل سؤال يظهر الشرح لتتعلّم أكثر.</li></ul>
   <div id="attInfo">${lim&&!window.hwStaff?(left>0?`<p style="font-weight:800;color:#225C78;margin:8px 0">📌 عدد المحاولات المسموح: ${lim} · المتبقي لك: ${left}${used?` (استخدمت ${used})`:''}</p>`:`<div style="background:#FDECEA;color:#9B2C22;border-radius:14px;padding:14px;font-weight:800;margin:10px 0">🔒 انتهت محاولاتك لهذا الواجب (${lim} ${lim===1?'محاولة':'محاولتان'}).${localStorage.getItem('abeer.hw.'+k)?' نتيجتك: '+esc(localStorage.getItem('abeer.hw.'+k)):''}<br><span style="font-weight:600">راجع الدرس جيدًا، ويمكنك حل واجب درس آخر.</span></div>`):''}</div>
   <div class="acts">${left>0?`<button class="btn gold" onclick="start('${k}')">ابدأ الواجب ✏️</button>`:''}<button class="btn ghost" onclick="location.hash=''">واجب آخر</button></div>`; }
-function start(k){ if(!semOpen(k)||attLeft(k)<=0) return intro(k); S&&(S._sent=0); return start0.apply(this,arguments) }
+function start(k){ if(!gOpen(k)||!semOpen(k)||attLeft(k)<=0) return intro(k); S&&(S._sent=0); return start0.apply(this,arguments) }
 function start0(k){ const l=DATA[k]; S={k,l,i:0,score:0,qs:l.qs}; ask(); }
 function ask(){ const q=S.qs[S.i]; S.st={}; S.done=false;
   let h=`<div class="hud"><span class="pill">السؤال ${S.i+1} من ${S.qs.length}</span><span class="pill">⭐ ${S.score}</span><span class="sp"></span></div>
@@ -203,7 +205,7 @@ addEventListener('hashchange',route); route();
   firebase.initializeApp({apiKey:"AIzaSyAaHsbkUOcYi1cAI2A1UG46XS38sdoOdz0",authDomain:"abeer-platform-cf812.firebaseapp.com",projectId:"abeer-platform-cf812",storageBucket:"abeer-platform-cf812.firebasestorage.app",messagingSenderId:"941687915468",appId:"1:941687915468:web:90eb0930af29e5adf79369"});
   const db=firebase.firestore(), au=firebase.auth(); let U=null, M=null;
   const ready=new Promise(res=>{ au.onAuthStateChanged(async u=>{ if(!u){ try{await au.signInAnonymously()}catch(e){res()} return }
-    U=u; window.hwStaff=!u.isAnonymous; try{ const d=await db.doc('members/'+u.uid).get(); M=d.exists?d.data():null }catch(e){} res();
+    U=u; window.hwStaff=!u.isAnonymous; try{ const d=await db.doc('members/'+u.uid).get(); M=d.exists?d.data():null; if(M){ MYG=/^g[13]$/.test(M.gid||'')?M.gid:''; try{ MYG?localStorage.setItem('abeer.g',MYG):localStorage.removeItem('abeer.g') }catch(e){} } }catch(e){} res();
     try{ const h=await db.doc('settings/homework').get(); const n=h.exists?(+h.data().attempts||0):0; window.hwLimit=n; localStorage.setItem('abeer.hwlimit',n); }catch(e){}
     window.onHwLimit&&window.onHwLimit(); }); });
   window.saveResult=async function(r){

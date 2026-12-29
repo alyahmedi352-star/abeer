@@ -81,10 +81,16 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#D9A64E','#F2CF8A','#2F8A57','#2F6FB3','#C8443B','#fff'];for(let k=0;k<40;k++){const c=document.createElement('i');c.className='confetti';c.style.background=cols[k%6];c.style.left=(30+Math.random()*40)+'vw';c.style.top='35vh';document.body.appendChild(c);const dx=(Math.random()-.5)*700,dy=-200-Math.random()*300;c.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*720}deg)`,opacity:1,offset:.5},{transform:`translate(${dx*1.2}px,${dy+600}px) rotate(1080deg)`,opacity:0}],{duration:1800+Math.random()*600}).onfinish=()=>c.remove()}}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S=null,timerH=null;
+/* مسابقات الفصل الأول: كل صف يرى مسابقاته، وتُغلق مع بداية الفصل الثاني */
+const semOpen=()=>Date.now()<Date.parse('2027-01-31T00:00:00+04:00');
+let MYG=''; try{ MYG=localStorage.getItem('abeer.g')||'' }catch(e){} /* صف الطالب كما دخل به المنصة */
+const gOpen=k=>window.hwStaff||!MYG||(k.match(/g\d/)||[])[0]===MYG;
 function home(){ clearInterval(timerH);
+  if(!semOpen()){ $('#app').innerHTML='<h1>🔒 مسابقات الفصل الدراسي الأول مغلقة</h1>'; return }
   $('#app').innerHTML=`<h1>اختر مسابقتك</h1><p style="margin:0" class="noprint">سباق ضد الوقت ⏱ أجب بسرعة لتجمع نقاطًا أكثر، وفي النهاية تحصل على شهادة باسمك.</p>
-  <div class="units">${Object.entries(DATA).map(([k,u])=>`<button class="ucard" onclick="location.hash='${k}'"><span class="e">${ic(k)}</span><b>${u.grade}</b><small>${u.unit}</small></button>`).join('')}</div>`; }
-function intro(key){ const u=DATA[key]; clearInterval(timerH);
+  <div class="units">${Object.entries(DATA).filter(([k])=>gOpen(k)).map(([k,u])=>`<button class="ucard" onclick="location.hash='${k}'"><span class="e">${ic(k)}</span><b>${u.grade}</b><small>${u.unit}</small></button>`).join('')}</div>`; }
+function intro(key){ const u=DATA[key]; clearInterval(timerH); if(!semOpen()) return home();
+  if(!gOpen(key)){ $('#app').innerHTML=`<h1>🔒 هذا المحتوى ليس لصفك</h1><div class="acts"><button class="btn gold" onclick="location.hash=''">مسابقات صفي</button></div>`; return }
   $('#app').innerHTML=`<span class="badge">${u.grade} · سباق ضد الوقت</span><h1>${u.unit}</h1>
   <div class="stats"><div class="stat"><b>${u.qs.length}</b>أسئلة</div><div class="stat"><b>${u.time} ث</b>لكل سؤال</div><div class="stat"><b>${u.qs.length*100}</b>أعلى نقاط</div></div>
   <ul class="rules"><li>⏱ كل سؤال يبدأ بـ <b>100 نقطة</b>، وتقلّ كلما تأخّرت (ولا تقل عن 20 للإجابة الصحيحة).</li><li>📖 بعد كل إجابة يظهر <b>الشرح</b> لتتعلّم أكثر.</li>${u.speak?'<li>🔊 اضغط زر الصوت لتسمع السؤال.</li>':''}<li>🏅 في النهاية اكتب اسمك لتحصل على <b>شهادة إنجاز</b>.</li></ul>
