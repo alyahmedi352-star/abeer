@@ -134,7 +134,7 @@ async function tex(f){if(!f)return null;if(TX.has(f))return TX.get(f);const i=aw
 /* صفحة فُرّغت منها العناصر التي خرجت */
 async function holed(f,t0){const P=X.pops[f.n]||[],c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d'),im=await image(f);x.drawImage(im,0,0,PW,PH);
  for(const p of X.patch[f.n]||[]){const i=await image(p);if(i)x.drawImage(i,p.x,p.y)}
- for(const e of P)if(e.p&&!e.nofill){x.beginPath();for(let i=0;i<e.p.length;i+=2)x.lineTo(e.p[i],e.p[i+1]);x.closePath();x.fillStyle=x.strokeStyle=e.c||'#efeae0';x.lineWidth=7;x.lineJoin='round';x.fill();x.stroke();x.save();x.clip();x.shadowColor='rgba(70,45,20,.5)';x.shadowBlur=20;x.shadowOffsetY=5;x.strokeStyle='rgba(120,90,50,.28)';x.lineWidth=4;x.stroke();x.restore()}
+ for(const e of P)if(e.p&&!e.nofill){x.beginPath();for(let i=0;i<e.p.length;i+=2)x.lineTo(e.p[i],e.p[i+1]);x.closePath();x.fillStyle=x.strokeStyle=e.c||'#efeae0';x.lineWidth=7;x.lineJoin='round';x.fill();x.stroke();x.save();x.clip();x.shadowColor='rgba(70,45,20,.2)';x.shadowBlur=20;x.shadowOffsetY=5;x.strokeStyle='rgba(120,90,50,.07)';x.lineWidth=4;x.stroke();x.restore()}
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=t0.anisotropy;return t}
 const at=i=>F[i]||null,L=p=>at(p*2),Rt=p=>p>0?at(p*2-1):null;
 function tidy(){const keep=new Set();for(let p=pos-1;p<=pos+1;p++){keep.add(L(p));keep.add(Rt(p))}for(const[f,t]of TX)if(!keep.has(f)){t.dispose();TX.delete(f);IM.delete(f)}}
@@ -153,7 +153,9 @@ function solid(p,map,d=.07){let x0=1e9,x1=0,y0=1e9,y1=0;for(let i=0;i<p.length;i
 const MAKE={
  card(e,k,map){const s=solid(e.p,map),g=new THREE.Group(),h=new THREE.Group();g.position.copy(spot(k,s.cx,s.by));h.add(s.m);g.add(h);const gl=halo(g,Math.max(s.w,s.h)*.75);gl.position.z=-s.h*.3;
   const T=(e.tilt||50)*PI/180,sc=e.big||1,ph=Math.random()*6;h.rotation.x=-PI/2;
-  return{g,h,s,card:1,hit:[s.m],set(p,t){const q=clamp(p,0,1.3);h.rotation.x=-PI/2+T*q+(q>.5&&!still?Math.sin(t*1.3+ph)*.035:0);h.rotation.y=q>.5&&!still?Math.sin(t*.9+ph)*.05:0;h.position.y=.1*q+(q>.5&&!still?Math.sin(t*1.6+ph)*.018:0);h.scale.setScalar(mix(1,sc*1.04,clamp(q,0,1)));gl.material.opacity=.75*clamp(q,0,1)}}},
+  /* وهو نائم يتبع انحناء الورقة ولا يغوص تحتها */
+  const hw=s.w/2/K,y0=surf(k,s.cx),sl=(surf(k,s.cx+hw)-surf(k,s.cx-hw))/s.w,roll=Math.atan(sl);let off=0;for(let i=-10;i<=10;i++)off=Math.max(off,surf(k,s.cx+hw*i/10)-y0-sl*s.w/2*i/10);off+=.008;
+  return{g,h,s,card:1,hit:[s.m],set(p,t){const q=clamp(p,0,1.3);h.rotation.x=-PI/2+T*q+(q>.5&&!still?Math.sin(t*1.3+ph)*.035:0);h.rotation.y=q>.5&&!still?Math.sin(t*.9+ph)*.05:0;const fl=1-clamp(q,0,1);g.rotation.z=roll*fl;h.position.y=off*Math.max(fl,.35)+.1*q+(q>.5&&!still?Math.sin(t*1.6+ph)*.018:0);h.scale.setScalar(mix(1,sc*1.04,clamp(q,0,1)));gl.material.opacity=.75*clamp(q,0,1)}}},
  /* سالمة تقفز فوق مربعات الحجلة بالترتيب */
  hop(e,k,map){const o=MAKE.card(e,k,map),P=e.path.map(q=>spot(k,q[0],q[1]+8)),home=o.g.position.clone(),N=P.length;P[0].copy(home);const set0=o.set;o.gl=0;
   o.set=(p,t)=>{set0(p,0);if(p<.98||still||o.fz){return}if(o.t0==null)o.t0=t;const c=(t-o.t0)/.62%(N+3),i=Math.floor(c),f=c-i,a=P[Math.min(i,N-1)],b=i>=N+2?P[0]:P[Math.min(i+1,N-1)],m=clamp(f*1.45,0,1),far=i>=N+2;
@@ -204,7 +206,7 @@ const MAKE={
 
 async function raise(){const my=pos,fs=[['R',Rt(my)],['L',L(my)]];let d=.15;const mine=()=>my===pos&&!busy&&!read;
  for(const[k,f]of fs){if(!f||!f.n||!X.pops[f.n])continue;const t=await tex(f),h=await holed(f,t);if(!mine()||POP.some(q=>q.k===k)){h.dispose();continue}HOLE.push([k,h,t]);put(B[k].pg,h);
-  for(const e of X.pops[f.n]){const o=MAKE[e.t](e,k,t);o.k=k;o.p=0;o.wait=still?0:d;d+=.26;o.want1=1;o.set(0,time,0);book.add(o.g);o.hit.forEach(r=>r.traverse(q=>q.userData={o,r}));POP.push(o)}}}
+  for(const e of X.pops[f.n]){const o=MAKE[e.t](e,k,t);o.k=k;o.p=0;o.wait=still?0:d;d+=.15;o.want1=1;o.set(0,time,0);book.add(o.g);o.hit.forEach(r=>r.traverse(q=>q.userData={o,r}));POP.push(o)}}}
 const free=o=>{o.g.traverse(q=>{if(q.geometry)q.geometry.dispose()});book.remove(o.g);(o.extra||[]).forEach(x=>book.remove(x));(o.tx||[]).forEach(x=>x.dispose())};
 /* تعود العناصر إلى أماكنها في الصفحة */
 async function lower(){if(focus){focus.f1=0;focus=null}POP.forEach(o=>{o.wait=0;if(o.reset)o.reset();o.want1=0});while(POP.some(o=>o.p>0||o.f>0))await new Promise(requestAnimationFrame);POP.forEach(free);POP=[];HOLE.forEach(([k,h,t])=>{put(B[k].pg,t);h.dispose()});HOLE=[]}
@@ -266,9 +268,9 @@ function near(o,dt){o.f=clamp((o.f||0)+(o.f1?1:-1)*dt/.55,0,1);const m=o.s.m;if(
  const e=ease(o.f),D0=4,vh=2*D0*Math.tan(CAM.fov*PI/360),vw=vh*CAM.aspect,sc=Math.min(vh*.8/o.s.h,vw*.8/o.s.w,2.6);o.h.updateWorldMatrix(true,false);
  const p0=o.h.localToWorld(new V3(0,0,-.07)),s0=o.h.scale.x;o.h.getWorldQuaternion(q1);q2.copy(CAM.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(time*1.1)*.1,Math.sin(time*.9)*.38,0)));
  v1.set(0,-o.s.h*sc/2,-D0).applyMatrix4(CAM.matrixWorld);m.position.lerpVectors(p0,v1,e);m.quaternion.slerpQuaternions(q1,q2,e);m.scale.setScalar(mix(s0,sc,e))}
-function frame(n){requestAnimationFrame(frame);if(document.hidden)return;const raw=(n-last)/1000||0;last=n;const dt=Math.min(raw,.05);time+=dt;
+function frame(n){requestAnimationFrame(frame);if(document.hidden)return;const raw=(n-last)/1000||0;last=n;const dt=Math.min(raw,.05),dp=Math.min(raw,.25);time+=dt;
  camera(dt);CAM.updateMatrixWorld();let vf=0;
- for(const o of POP){if(o.wait>0){o.wait-=dt;continue}o.p=o.want1?Math.min(1,o.p+dt/(o.k&&o.tx?1.8:.85)):Math.max(0,o.p-dt/.32);o.set(o.want1&&!o.tx?(o.p<1?back(o.p):1):o.p,time,dt);if(o.card){near(o,dt);vf=Math.max(vf,o.f||0)}}
+ for(const o of POP){if(o.wait>0){o.wait-=dp;continue}o.p=o.want1?Math.min(1,o.p+dp/(o.k&&o.tx?1.8:.85)):Math.max(0,o.p-dp/.32);o.set(o.want1&&!o.tx?(o.p<1?back(o.p):1):o.p,time,dt);if(o.card){near(o,dt);vf=Math.max(vf,o.f||0)}}
  VEIL.visible=vf>0;VEIL.material.opacity=.62*vf;
  if(!still){const p=DUST.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*(.1+i%5*.03);if(y>3.4)y=0;p.setY(i,y)}p.needsUpdate=true;DUST.rotation.y=Math.sin(time*.1)*.2;DUST.material.opacity=read?0:.6+.3*Math.sin(time*1.7)}
  /* وضع القراءة: حين تسكن الصفحة تُرسم مرة واحدة بدقة مضاعفة ثم تتوقف */
