@@ -550,6 +550,7 @@ const ICONS={
  flag:'<path d="M5 21V4h11l-2 4 2 4H5" stroke="currentColor" stroke-width="2" fill="none"/>',
  star:'<circle cx="12" cy="9" r="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8" stroke="currentColor" stroke-width="2" fill="none"/>'
 };
+ICONS.map='<path d="M9 4L3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4z M9 4v13 M15 7v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>';
 const svg=(n,cls='')=>`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[n]}</svg>`;
 const SECTIONS=[
  {id:'lessons',t:'الدروس التفاعلية',c:'#1F6F8B',i:'play',d:'دروس نشاهدها ونتفاعل معها خطوة بخطوة'},
@@ -565,7 +566,8 @@ const SECTIONS=[
  {id:'initiatives',t:'المبادرات',c:'#5B5F9E',i:'flag',d:'إثراء رقمي وانضباط رقمي'},
  {id:'students',t:'أعمال الطلبة المتميزين',c:'#B88A2E',i:'star',d:'نفخر بإبداعات طلابنا'},
  {id:'creations',t:'بصمات مبدعة',c:'#B8862F',i:'star',d:'إبداعات الطلبة في المناسبات والأعمال الفائزة'},
- {id:'studentbook',t:'كتاب الطالب',c:'#2F6F8F',i:'book',d:'صفحات كتاب الطالب لكل درس'}
+ {id:'studentbook',t:'كتاب الطالب',c:'#2F6F8F',i:'book',d:'صفحات كتاب الطالب لكل درس'},
+ {id:'adventures',t:'خريطة المغامرات',c:'#8E3A7C',i:'map',o:.5,d:'محطات القصص على خريطة واحدة حتى كنز الوحدة'}
 ];
 const GRADES=['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','عام'];
 const GDOT={'الصف الأول':'var(--g1)','الصف الثاني':'var(--g2)','الصف الثالث':'var(--g3)','الصف الرابع':'var(--g4)'};
@@ -1150,7 +1152,7 @@ function confetti(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) 
     const dx=(Math.random()-.5)*600, dy=-200-Math.random()*300; c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*720}deg)`,opacity:1,offset:.5},{transform:`translate(${dx*1.2}px,${dy+500}px) rotate(${Math.random()*1080}deg)`,opacity:0}],{duration:1600+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>c.remove()}}
 
 /* ---------- v7: office files, star burst ---------- */
-const TILEGO={lessons:'هيا نتعلّم ←',presentations:'شاهد العرض ←',videos:'شاهد الآن ←',images:'اكتشف الصور ←',homework:'تحدَّ نفسك ←',assessments:'اختبر نفسك ←',harvest:'راجع الوحدة ←',assistive:'استكشف الأدوات ←',workshops:'انضم للورشة ←',initiatives:'شارك معنا ←',students:'شاهد الإبداع ←'};
+const TILEGO={lessons:'هيا نتعلّم ←',presentations:'شاهد العرض ←',videos:'شاهد الآن ←',images:'اكتشف الصور ←',homework:'تحدَّ نفسك ←',assessments:'اختبر نفسك ←',harvest:'راجع الوحدة ←',assistive:'استكشف الأدوات ←',workshops:'انضم للورشة ←',initiatives:'شارك معنا ←',students:'شاهد الإبداع ←',adventures:'ابدأ المغامرة ←'};
 const OFFICE=/\.(pptx?|docx?|xlsx?)$/i;
 async function putFile(f,data){
   if(!S.assets) throw new Error('noassets');
@@ -1271,7 +1273,7 @@ function mergePosts(){ S.posts=[...S.pubPosts,...S.notes.map(n=>({...n,kind:'sup
 function pick(o){const r={}; ['t','d','c','i','hidden'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='') r[k]=o[k]}); return r}
 function rebuildSections(){
   const ov={}; S.sections.forEach(d=>ov[d.id]=d); const out=[];
-  BASE.forEach((b,k)=>{const o=ov[b.id]||{}; out.push({...b,...pick(o),_base:1,_order:o.order!=null?o.order:k})});
+  BASE.forEach((b,k)=>{const o=ov[b.id]||{}; out.push({...b,...pick(o),_base:1,_order:o.order!=null?o.order:(b.o!=null?b.o:k)})});
   S.sections.filter(d=>!BASE.find(b=>b.id===d.id)).forEach(d=>out.push({id:d.id,t:d.t||'قسم جديد',d:d.d||'',c:d.c||'#225C78',i:d.i||'star',hidden:!!d.hidden,_order:d.order!=null?d.order:100}));
   out.sort((a,b)=>a._order-b._order); window.ALLSECTIONS=out;
   SECTIONS.length=0; out.filter(x=>!x.hidden).forEach(x=>SECTIONS.push(x));
@@ -3526,6 +3528,76 @@ body.gated #hwTk{display:none}
     try{ const u=new URL(a.href); if(u.origin===location.origin&&/\/pres[13]-[\d-]+\.html$/.test(u.pathname)&&!u.searchParams.has('in')){ u.searchParams.set('in','1'); a.href=u.href } }catch(x){} },true);
   const _oi=window.openItem;
   window.openItem=function(id){ const L=gLock(); if(L){ const i=(S.items||[]).find(x=>x.id===id); if(i&&REAL.includes(i.grade)&&i.grade!==L){ try{toast('هذا المحتوى ليس لصفك 🌟')}catch(e){} return; } } return _oi.apply(this,arguments); };
+})();
+</script>
+<style>
+/* ===== قسم «خريطة المغامرات» ===== */
+.amv .gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
+.amv .mc{position:relative;display:block;border-radius:24px;overflow:hidden;text-decoration:none;color:var(--text);background:var(--paper);border:3px solid var(--gold);box-shadow:0 10px 26px color-mix(in srgb,var(--brand-3,#0F2C3C) 24%,transparent);transition:transform .25s,box-shadow .25s}
+.amv .mc:hover,.amv .mc:focus-visible{transform:translateY(-5px);box-shadow:0 16px 34px color-mix(in srgb,var(--brand-2) 38%,transparent)}
+.amv .mc svg{display:block;width:100%;height:auto}
+.amv .mc .in{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 16px 14px}
+.amv .mc .tx{flex:1;min-width:150px}.amv .mc h2{margin:0;font-size:1.35rem;font-weight:900;line-height:1.35;color:var(--brand)}
+:root[data-theme="dark"] .amv .mc h2{color:var(--gold-2)}
+.amv .mc small{display:block;font-weight:700;font-size:.95rem;color:var(--muted)}
+.amv .mc .go{flex:none;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;font-weight:900;border-radius:99px;padding:9px 18px}
+.amv .pb{flex-basis:100%;display:flex;align-items:center;gap:10px;font-weight:900;font-size:.98rem}.amv .pb i{flex:1;height:12px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--brand) 14%,transparent)}.amv .pb i::before{content:"";display:block;height:100%;width:var(--p);border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--brand-2))}
+.amv .no{margin-top:18px;text-align:center;background:var(--paper);border:2px dashed color-mix(in srgb,var(--gold) 60%,transparent);border-radius:18px;padding:26px 16px;font-weight:800;line-height:1.9}
+.amv .f{transform-box:fill-box;transform-origin:center;animation:amF 3.6s ease-in-out infinite}@keyframes amF{50%{transform:translateY(-9px) rotate(5deg)}}
+.amv .b{transform-box:fill-box;animation:amB 1.5s ease-in-out infinite}@keyframes amB{50%{transform:translateY(-5px)}}
+.amv .t{transform-box:fill-box;transform-origin:center;animation:amT 2.2s ease-in-out infinite}@keyframes amT{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
+.amv .d{animation:amD 1.4s linear infinite}@keyframes amD{to{stroke-dashoffset:-32}}
+.amv .s{transform-box:fill-box;transform-origin:50% 0;animation:amS 5s ease-in-out infinite alternate}@keyframes amS{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.amv *{animation:none!important}}
+</style>
+<script>
+/* ===== قسم «خريطة المغامرات» =====
+   الفصل الأول: map1.html ، الفصل الثاني: map2.html. التقدّم من القصص نفسها (abeer.adv.*) على جهاز الطالب.
+   لإضافة خريطة جديدة أضف سطرًا إلى MAPS. الطالب الذي لا خريطة لصفه لا يظهر له القسم. */
+(function(){
+  const SEC='adventures';
+  const MAPS=[
+    {g:'الصف الأول',sem:1,t:'مدينة الحاسوب',un:'الوحدة الأولى: حاسوبي',url:'map1.html?u=1',k:'1-',n:6,a:'land',sky:['#9ED8FF','#E9F7FF'],gr:['#9ED36A','#5FA544'],e:['💻','🖱️','⌨️','🖥️']},
+    {g:'الصف الأول',sem:1,t:'وادي الألوان',un:'الوحدة الثانية: هيا نرسم',url:'map1.html?u=2',k:'2-',n:6,a:'land',sky:['#FFB9DC','#FFF1DC'],gr:['#F9CE7E','#E39F41'],e:['🎨','🖌️','🖍️','🌈']},
+    {g:'الصف الأول',sem:1,t:'جزيرة الإنترنت',un:'الوحدة الثالثة: لنتصفّح',url:'map1.html?u=3',k:'3-',n:4,a:'land',sky:['#8FD6F2','#E4F6FB'],gr:['#F3DFA6','#DDB967'],e:['🌐','📶','🐠','⛵']},
+    {g:'الصف الأول',sem:2,t:'مدينة الأفكار',un:'الوحدة الأولى: لنفكر',url:'map2.html?u=1',k:'f2-1-',n:4,a:'city'},
+    {g:'الصف الأول',sem:2,t:'استوديو البرمجة',un:'الوحدة الثانية: هيا نبرمج',url:'map2.html?u=2',k:'f2-2-',n:10,a:'studio'}
+  ];
+  const done=m=>{ let c=0; for(let i=1;i<=m.n;i++){ try{ if(localStorage.getItem('abeer.adv.'+m.k+i)) c++ }catch(e){} } return c; };
+  const lock=()=>{ try{ return window.gLock?gLock():null }catch(e){ return null } };
+  const hidden=()=>{ const L=lock(); return !!L&&!MAPS.some(m=>m.g===L); };
+  const bot=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="b" stroke="#1d2b57" stroke-width="3" stroke-linejoin="round"><rect x="31" y="92" width="11" height="17" rx="4" fill="#E4EAF7"/><rect x="25" y="106" width="20" height="11" rx="5.5" fill="#fff"/><rect x="50" y="92" width="11" height="17" rx="4" fill="#E4EAF7"/><rect x="47" y="106" width="20" height="11" rx="5.5" fill="#fff"/><path d="M66 68Q79 76 78 88M27 69Q14 62 13 48" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M66 68Q79 76 78 88M27 69Q14 62 13 48" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="78" cy="90" r="6.5" fill="#1d2b57"/><circle cx="13" cy="45" r="6.5" fill="#1d2b57"/><rect x="24" y="60" width="44" height="35" rx="12" fill="#fff"/><path d="M46 14V7"/><circle cx="46" cy="6" r="4.6" fill="#FFB627"/><rect x="9" y="26" width="10" height="20" rx="4" fill="#FFB627"/><rect x="73" y="26" width="10" height="20" rx="4" fill="#FFB627"/><rect x="13" y="14" width="66" height="46" rx="18" fill="#fff"/><rect x="21" y="22" width="50" height="30" rx="12" fill="#0E1A3A" stroke="none"/><path d="M30 37Q35 29 40 37M52 37Q57 29 62 37M41 43Q46 48 51 43" fill="none" stroke="#5CE1FF" stroke-linecap="round"/><circle cx="46" cy="78" r="7" fill="#FFB627" stroke-width="1.5"/></g></g>`;
+  const chest=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-26" y="-4" width="52" height="28" rx="5" fill="#B4692B" stroke="#6B3914" stroke-width="3"/><path d="M-27-4Q0-30 27-4Z" fill="#CF8040" stroke="#6B3914" stroke-width="3"/><rect x="-5" y="-16" width="10" height="40" fill="#FFC94D"/><circle cy="6" r="6" fill="#6B3914"/></g>`;
+  const pin=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="${c}" stroke-width="5"/><path transform="translate(${x} ${y})" d="M0-8L2.3-2.6 8-2.2 3.7 1.6 5 7.2 0 4.2-5 7.2-3.7 1.6-8-2.2-2.3-2.6Z" fill="${c}"/>`;
+  const tw=[[40,30],[120,60],[215,24],[300,52],[378,28],[60,110],[350,104]].map(([x,y],i)=>`<path class="t" style="animation-delay:${-i*.4}s" transform="translate(${x} ${y})" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z" fill="#fff"/>`).join('');
+  const RD='M385 176C335 176 330 122 278 128S215 186 160 178 105 134 52 150';
+  const road=(a,b)=>`<path d="${RD}" fill="none" stroke="${a}" stroke-width="22" stroke-linecap="round"/><path class="d" d="${RD}" fill="none" stroke="${b}" stroke-width="3.5" stroke-dasharray="12 20"/>`;
+  function cover(m,i){ const G='amg'+m.sem+i; let s='';
+    if(m.a==='land') s=`<defs><linearGradient id="${G}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${m.sky[0]}"/><stop offset="1" stop-color="${m.sky[1]}"/></linearGradient><linearGradient id="${G}g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${m.gr[0]}"/><stop offset="1" stop-color="${m.gr[1]}"/></linearGradient></defs><rect width="420" height="220" fill="url(#${G})"/><circle cx="370" cy="42" r="24" fill="#FFE27A"/><path d="M0 104Q100 66 210 100T420 90V220H0Z" fill="url(#${G}g)" opacity=".55"/><path d="M0 128Q120 98 250 124T420 116V220H0Z" fill="url(#${G}g)"/>${tw}${road('#fff','#D9A64E')}${pin(338,150,'#D9A64E')}${pin(248,142,'#D9A64E')}${pin(160,178,'#D9A64E')}${chest(50,146)}${[[70,62],[165,52],[262,70],[330,84]].map(([x,y],k)=>`<text class="f" style="animation-delay:${-k*.8}s" x="${x}" y="${y}" font-size="38" text-anchor="middle">${m.e[k]}</text>`).join('')}`;
+    else if(m.a==='city') s=`<defs><linearGradient id="${G}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7C6BD0"/><stop offset=".45" stop-color="#F3A6C0"/><stop offset=".7" stop-color="#FFE0B5"/></linearGradient></defs><rect width="420" height="220" fill="url(#${G})"/><circle cx="318" cy="46" r="28" fill="#FFE9A8"/>${[[0,52,46],[46,40,72],[92,60,40],[170,44,66],[216,50,46],[290,42,60],[334,52,42],[384,40,68]].map(([x,w,h],k)=>`<g fill="${['#FFF8EE','#FDEBDD','#F6F0FF'][k%3]}"><rect x="${x}" y="${128-h}" width="${w}" height="${h}"/>${[0,1,2].map(j=>`<rect x="${x+3+j*w/3}" y="${122-h}" width="${w/3-6}" height="8"/>`).join('')}</g>${[.3,.7].map((f,j)=>`<path d="M${x+w*f-5} ${128-h+26}v-9a5 5 0 0 1 10 0v9z" fill="${(j+k)%3?'#FFC95E':'#8AA6D6'}"/>`).join('')}`).join('')}<path d="M0 124Q110 108 220 126T420 120V220H0Z" fill="#6CC487"/>${tw}${road('#5B5478','#FFE27A')}${pin(338,150,'#F2A541')}${pin(248,142,'#F2A541')}${chest(50,146)}${[[132,44,'💡',38],[258,40,'💡',32],[384,62,'⚙️',30]].map(([x,y,e,z],k)=>`<text class="f" style="animation-delay:${-k}s" x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${e}</text>`).join('')}${bot(122,74,.86)}`;
+    else s=`<defs><linearGradient id="${G}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2A1A5E"/><stop offset=".6" stop-color="#5A2C86"/><stop offset="1" stop-color="#8E3A7C"/></linearGradient></defs><rect width="420" height="220" fill="url(#${G})"/>${[110,300].map((x,k)=>`<path class="s" style="animation-delay:${-k*2.4}s" d="M${x-6}-10L${x-52} 210H${x+52}L${x+6}-10Z" fill="${k?'#9CD8FF':'#FFE9A8'}" opacity=".16"/>`).join('')}${tw}<rect y="204" width="420" height="16" fill="#8A5532"/><path d="M0 0H34Q42 110 22 206H0ZM420 0H386Q378 110 398 206H420Z" fill="#B3263F"/><path d="M0 0H16Q22 110 10 206H0ZM420 0H404Q398 110 410 206H420Z" fill="#D63B54"/>${[0,1,2,3,4,5,6].map(k=>`<path d="M${k*60} 0h60v10a30 20 0 0 1-60 0z" fill="${k%2?'#B3263F':'#D63B54'}"/>`).join('')}<path d="${RD}" fill="none" stroke="#0E0922" stroke-width="32"/><path d="${RD}" fill="none" stroke="#EDE6FF" stroke-width="27" stroke-dasharray="6 8"/><path d="${RD}" fill="none" stroke="#0E0922" stroke-width="19"/><path class="d" d="${RD}" fill="none" stroke="#FFD166" stroke-width="3.5" stroke-dasharray="12 20"/>${pin(338,150,'#8C93B5')}${pin(248,142,'#8C93B5')}${chest(54,146)}${[[84,72,'🎬',36],[282,84,'🎥',38],[346,70,'⭐',26]].map(([x,y,e,z],k)=>`<text class="f" style="animation-delay:${-k}s" x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${e}</text>`).join('')}${bot(122,74,.86)}`;
+    return `<svg viewBox="0 0 420 220" aria-hidden="true">${s}</svg>`; }
+  function view(){
+    const v=document.getElementById('view'); if(!v) return;
+    const all=S.grade==='all'||S.grade==='عام', L=MAPS.filter(m=>m.sem===S.sem&&(all||m.g===S.grade)), open=semOpen(S.sem), its=S.items.filter(i=>i.section===SEC&&gradeOk(i));
+    v.innerHTML=`<nav class="crumb"><a href="#home">الرئيسية</a><span>/</span><span>خريطة المغامرات</span></nav>
+    <div class="chv amv"><section class="bn"><span class="sp" style="top:14px;left:26px">✦</span><span class="sp" style="top:54px;left:110px;animation-delay:.8s">✦</span><span class="sp" style="bottom:16px;left:56px;animation-delay:1.5s">✦</span>
+      <div class="ico">🗺️</div><div><h1>خريطة المغامرات</h1><p>تنقّل بين محطات القصص، واجمع النجوم حتى تفتح كنز الوحدة</p><span class="wk">${all?'':esc(S.grade)+' · '}${SEM_NAME[S.sem]}</span></div></section>
+    ${!open?`<div class="no">${semShut(S.sem)}</div>`:L.length?`<div class="gd">${L.map((m,i)=>{ const c=done(m); return `<a class="mc" href="${m.url}">${cover(m,i)}<div class="in"><div class="tx"><h2>${m.t}</h2><small>${all?m.g+' · ':''}${m.un}</small></div><span class="go">${c===m.n?'🏆 شاهد الكنز':c?'أكمل المغامرة':'ابدأ المغامرة'}</span><div class="pb"><span>⭐ ${c} من ${m.n}</span><i style="--p:${c/m.n*100}%"></i></div></div></a>` }).join('')}</div>`:`<div class="no">🗺️ لا توجد خريطة لهذا الصف بعد.</div>`}${its.length&&open?`<div style="margin-top:18px">${cardsHtml(its)}</div>`:''}</div>`;
+  }
+  const css=document.createElement('style'); document.head.appendChild(css);
+  const _r=window.render;
+  window.render=function(){
+    const h=hidden(); css.textContent=h?`a[href="#${SEC}"]{display:none!important}`:'';
+    if(h&&location.hash==='#'+SEC) history.replaceState(null,'','#home');
+    let r; const k=h?SECTIONS.findIndex(x=>x.id===SEC):-1, cut=k>=0?SECTIONS.splice(k,1)[0]:null;
+    try{ r=_r.apply(this,arguments) } finally{ if(cut&&!SECTIONS.some(x=>x.id===SEC)) SECTIONS.splice(k,0,cut) }
+    /* عدد الخرائط بدل عدد البطاقات */
+    try{ document.querySelectorAll(`.tile[href="#${SEC}"] small,.sidenav a[href="#${SEC}"] .sc`).forEach(e=>{ const n=MAPS.filter(m=>m.sem===S.sem&&(S.grade==='all'||m.g===S.grade)).length; e.textContent=e.tagName==='SMALL'?(n===1?'خريطة واحدة':n===2?'خريطتان':n?n+' خرائط':'قريبًا')+' '+gtxt():n||''; }) }catch(e){}
+    if(location.hash==='#'+SEC){ try{ view() }catch(e){ console.warn(e) } }
+    return r; };
+  window.addEventListener('pageshow',()=>{ if(location.hash==='#'+SEC) try{ view() }catch(e){} });
+  try{ window.render() }catch(e){}
 })();
 </script>
 </body>
