@@ -7,7 +7,7 @@
   var get = function (k) { try { return localStorage.getItem(k) } catch (e) { return null } };
   if (get('abeer.st') === '1') return;
   var page = location.pathname.split('/').pop().replace(/\.html$/, ''), d = (location.search.match(/[?&]d=([\w-]+)/) || [])[1] || '', g = '', sem = 1;
-  if (page === 'kitab') { var m = d.match(/^(g[13])(s2)?-/); if (!m) return; g = m[1]; sem = m[2] ? 2 : 1 }
+  if (page === 'kitab' || page === 'kitab3d') { var m = d.match(/^(g[13])(s2)?-/); if (!m) return; g = m[1]; sem = m[2] ? 2 : 1 }
   else { if (!d && page !== 'map1') return; g = page === 'story3' ? 'g3' : 'g1'; sem = /^f2-/.test(d) ? 2 : 1 }
   var my = get('abeer.g'), now = Date.now() >= SEM_SWITCH ? 2 : 1, msg = '';
   if (my && my !== g) msg = 'هذا المحتوى ليس لصفك';
