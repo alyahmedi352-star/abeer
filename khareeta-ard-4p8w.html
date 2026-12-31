@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خريطة المغامرات</title>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4EFF8;color:#4A2C8F;font:700 1.3rem/1.9 Tajawal,Tahoma,Arial,sans-serif;text-align:center">
+<div id="m" style="padding:24px">لحظة… نجهّز الخريطة 🗺️</div>
+<script>
+/* رابط عرض مؤقت لخريطة المغامرات وقصصها: يتوقف بعد هذا الموعد. لتمديده غيّر التاريخ في السطر التالي، ولإلغائه احذف الملف من المستودع */
+(function(){
+ var ENDS=Date.parse('2027-01-08T00:00:00+04:00'),m=document.getElementById('m');
+ if(Date.now()>=ENDS){m.innerHTML='انتهت مدة هذا الرابط.<br>شكرًا لاهتمامك.';return}
+ var q=new URLSearchParams(location.search),d=q.get('d')||'',e=q.get('e')==='3'?'3':'2',me=location.pathname;
+ if(d&&!/^f2-\d+-\d+$/.test(d))d='';
+ fetch(d?'story'+e+'.html':'map2.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){
+  s=s.replace('<script src="qufl.js"><\/script>','<meta name="robots" content="noindex,nofollow">');
+  if(d)s=s.split('a.href=D.back').join('a.href='+JSON.stringify(me)).split('العودة إلى المنصة').join('العودة إلى الخريطة');
+  else s=s.replace(/url:'story([23])\.html\?d=/g,"url:'?e=$1&d=").replace(/MY=get\('st'\)==='1'\?'':get\('g'\)\|\|''/,"MY=''").replace('</head>','<style>a[href="./#adventures"]{display:none!important}</style></head>');
+  document.open();document.write(s);document.close();
+ }).catch(function(){m.innerHTML='تعذّر فتح الخريطة. تحقّق من الإنترنت ثم حدّث الصفحة.'});
+})();
+</script>
+</body>
+</html>
