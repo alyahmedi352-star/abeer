@@ -3608,13 +3608,13 @@ body.gated #hwTk{display:none}
 <!-- مدينة الكتاب -->
 <style>
 .mdn{display:grid;gap:16px;margin:16px 0 20px}
-.mdn a{display:grid;grid-template-columns:1fr 1.15fr;align-items:stretch;min-height:310px;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(120deg,#4A2C8F,#8E3A7C 60%,#3D2A80);border:3px solid #FFD166;box-shadow:0 12px 30px rgba(44,26,92,.28);transition:transform .2s;position:relative}
-.mdn a:hover{transform:translateY(-4px)}.mdn a:focus-visible{outline:4px solid #C2457A;outline-offset:3px}
+.mdn a{display:grid;grid-template-columns:1fr 1.15fr;align-items:stretch;min-height:310px;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(100deg,var(--brand-2,#C2457A),var(--brand,#4A2C8F) 55%,var(--brand-3,#2C1A5C));border:3px solid var(--gold,#FFD166);box-shadow:0 12px 30px rgba(20,20,50,.25);transition:transform .2s;position:relative}
+.mdn a:hover{transform:translateY(-4px)}.mdn a:focus-visible{outline:4px solid var(--brand-2,#C2457A);outline-offset:3px}
 .mdn .tx{padding:26px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;z-index:1}
-.mdn h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.5rem);font-weight:900;line-height:1.25;color:#FFD166}.mdn p{margin:0;font-size:1.06rem;line-height:1.7;color:#fff}.mdn small{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px;font-size:.95rem;font-weight:700;color:#fff}
-.mdn .go{background:#FFD166;color:#2C1A5C;font-weight:900;border-radius:999px;padding:10px 24px;font-size:1.08rem;margin-top:4px}
-.mdn .im{position:relative;overflow:hidden;min-height:230px}.mdn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;animation:mdz 11s ease-in-out infinite alternate}@keyframes mdz{to{transform:scale(1.05)}}
-.mdn i{position:absolute;color:#FFE6A6;font-style:normal;animation:mdt 2.4s infinite;z-index:2;pointer-events:none}@keyframes mdt{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.mdn h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.5rem);font-weight:900;line-height:1.25;color:var(--gold-2,#FFE6A6)}.mdn p{margin:0;font-size:1.06rem;line-height:1.7;color:#fff}.mdn small{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px;font-size:.95rem;font-weight:700;color:#fff}
+.mdn .go{background:var(--gold,#FFD166);color:var(--brand-3,#2C1A5C);font-weight:900;border-radius:999px;padding:10px 24px;font-size:1.08rem;margin-top:4px}
+.mdn .im{position:relative;overflow:hidden;min-height:230px}.mdn img{position:absolute;inset:0;width:100%;height:100%;inset:14px 10px;width:calc(100% - 20px);height:calc(100% - 28px);object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));animation:mdz 11s ease-in-out infinite alternate}@keyframes mdz{to{transform:scale(1.05)}}
+.mdn i{position:absolute;color:var(--gold-2,#FFE6A6);font-style:normal;animation:mdt 2.4s infinite;z-index:2;pointer-events:none}@keyframes mdt{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 @media(max-width:700px){.mdn a{grid-template-columns:1fr}.mdn a{min-height:0}.mdn .im{order:-1;min-height:0;aspect-ratio:1.45}.mdn .tx{padding:18px 20px 22px}}
 @media(prefers-reduced-motion:reduce){.mdn *{animation:none!important}}
 </style>
@@ -3628,7 +3628,7 @@ body.gated #hwTk{display:none}
     const v=document.getElementById('view'); if(!v||v.querySelector('.mdn')) return;
     const all=S.grade==='all'||S.grade==='عام', L=C.filter(c=>all||c[0]===S.grade); if(!L.length) return;
     const d=document.createElement('div'); d.className='mdn';
-    d.innerHTML=L.map(([t,g])=>`<a href="madina.html?g=${g}"><div class="tx"><small>${t} · الفصل الثاني</small><h2>مدينة الكتاب</h2><p>افتح كتابك لتنبت منه مدينة: سينما ومصنع وألعاب ومكتبة</p><span class="go">ادخل المدينة ←</span></div><div class="im"><img src="madina-${g}.webp" alt="" loading="lazy"></div><i style="top:9%;right:44%">✦</i><i style="top:88%;right:46%;animation-delay:.8s">✦</i><i style="top:18%;right:5%;animation-delay:1.5s">✦</i></a>`).join('');
+    d.innerHTML=L.map(([t,g])=>`<a href="madina.html?g=${g}"><div class="tx"><small>${t} · الفصل الثاني</small><h2>مدينة الكتاب</h2><p>افتح كتابك لتنبت منه مدينة: سينما ومصنع وألعاب ومكتبة</p><span class="go">ادخل المدينة ←</span></div><div class="im"><img src="madina-c${g[1]}.webp" alt="" loading="lazy"></div><i style="top:9%;right:44%">✦</i><i style="top:88%;right:46%;animation-delay:.8s">✦</i><i style="top:6%;right:28%;animation-delay:1.5s">✦</i></a>`).join('');
     const b=v.querySelector(':scope>.bar'); b?v.insertBefore(d,b):v.appendChild(d);
   }
   const _r=window.render; window.render=function(){ const r=_r.apply(this,arguments); try{ add() }catch(e){ console.warn(e) } return r };

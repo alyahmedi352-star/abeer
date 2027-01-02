@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدينة الكتاب</title>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4EFF8;color:#4A2C8F;font:700 1.3rem/1.9 Tajawal,Tahoma,Arial,sans-serif;text-align:center">
+<div id="m" style="padding:24px">لحظة… نجهّز المدينة 🏙️</div>
+<script>
+/* رابط عرض مؤقت لمدينة الكتاب ومحتواها: يتوقف بعد هذا الموعد. لتمديده غيّر التاريخ في السطر التالي، ولإلغائه احذف الملف من المستودع.
+   الواجبات والحصاد تعمل هنا للتجربة فقط، ولا تُرسل نتائجها إلى المنصة. */
+(function(){
+ var ENDS=Date.parse('2027-01-10T00:00:00+04:00'),m=document.getElementById('m');
+ if(Date.now()>=ENDS){m.innerHTML='انتهت مدة هذا الرابط.<br>شكرًا لاهتمامك.';return}
+ var OK=['story2','story3','kitab3d','map2','wajibat','jamaiya','hasad'],p=new URLSearchParams(location.search).get('p')||'',me=location.pathname;
+ if(OK.indexOf(p)<0)p='';
+ fetch((p||'madina')+'.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){
+  s=s.replace('<script src="qufl.js"><\/script>','<meta name="robots" content="noindex,nofollow">');
+  if(!p)s=s.replace('</head>','<script>window.__ard=function(u){var x=u.match(/^(story2|story3|kitab3d|map2|wajibat|jamaiya|hasad)\\.html(?:\\?([^#]*))?(#.*)?$/);return x?"?p="+x[1]+(x[2]?"&"+x[2]:"")+(x[3]||""):u}<\/script></head>');
+  else s=s.replace(/<script src="https:\/\/www\.gstatic\.com\/firebasejs[^>]*><\/script>/g,'').replace(/(semOpen|gOpen)=k=>window\.hwStaff/g,'$1=k=>true').replace(/href="index\.html"/g,'href="'+me+'"').split('a.href=D.back').join('a.href='+JSON.stringify(me)).split('رجوع إلى المنصة').join('رجوع إلى المدينة').split('العودة إلى المنصة').join('العودة إلى المدينة').replace('<span class="t">المنصة</span>','<span class="t">المدينة</span>').replace(/url:'story([23])\.html\?d=/g,"url:'?p=story$1&d=").replace(/MY=get\('st'\)==='1'\?'':get\('g'\)\|\|''/,"MY=''").replace('href="./#adventures">🏠 المنصة','href="'+me+'">🏙️ المدينة');
+  if(p)s=s.replace('</head>','<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a&&/(^|\\/)index\\.html/.test(a.getAttribute("href"))){e.preventDefault();location.href='+JSON.stringify(me)+'}},true)<\/script></head>');
+  document.open();document.write(s);document.close();
+ }).catch(function(){m.innerHTML='تعذّر فتح المدينة. تحقّق من الإنترنت ثم حدّث الصفحة.'});
+})();
+</script>
+</body>
+</html>
