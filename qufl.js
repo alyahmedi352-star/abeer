@@ -8,7 +8,7 @@
   if (get('abeer.st') === '1') return;
   var page = location.pathname.split('/').pop().replace(/\.html$/, ''), d = (location.search.match(/[?&]d=([\w-]+)/) || [])[1] || '', g = '', sem = 1;
   if (page === 'kitab' || page === 'kitab3d') { var m = d.match(/^(g[13])(s2)?-/); if (!m) return; g = m[1]; sem = m[2] ? 2 : 1 }
-  else { if (!d && page !== 'map1' && page !== 'map2') return; g = page === 'map2' ? get('abeer.g') || 'g1' : page === 'story3' ? 'g3' : 'g1'; sem = page === 'map2' || /^f2-/.test(d) ? 2 : 1 }
+  else { if (!d && page !== 'map1' && page !== 'map2' && page !== 'madina') return; g = page === 'map2' || page === 'madina' ? get('abeer.g') || 'g1' : page === 'story3' ? 'g3' : 'g1'; sem = page === 'map2' || page === 'madina' || /^f2-/.test(d) ? 2 : 1 }
   var my = get('abeer.g'), now = Date.now() >= SEM_SWITCH ? 2 : 1, msg = '';
   if (my && my !== g) msg = 'هذا المحتوى ليس لصفك';
   else if (sem !== now) msg = sem === 2 ? 'يُفتح هذا المحتوى يوم 31 يناير 2027' : 'محتوى الفصل الدراسي الأول مغلق';
